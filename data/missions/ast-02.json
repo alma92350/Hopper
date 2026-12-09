@@ -1,0 +1,37 @@
+{
+  "id": "ast-02",
+  "world": "asteroid",
+  "hopper": "cargo-mule",
+  "type": "cargo_transport",
+  "title": "Ore Haul",
+  "briefing": "Collect 600 kg of ore from the blue pad and deliver it to the green pad on the far side. In this gravity the cargo weighs almost nothing, but its mass still takes real thrust to push around and to stop.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 28
+  },
+  "pickup": {
+    "x": 300,
+    "z": -250,
+    "r": 24
+  },
+  "target": {
+    "x": -350,
+    "z": -200,
+    "r": 24
+  },
+  "cargo": {
+    "mass": 600
+  },
+  "par": {
+    "time": 400
+  },
+  "scoring": {
+    "cargo": 300
+  },
+  "medals": {
+    "bronze": 1200,
+    "silver": 1800,
+    "gold": 2400
+  }
+}

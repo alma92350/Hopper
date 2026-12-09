@@ -1,0 +1,60 @@
+{
+  "id": "asteroid",
+  "name": "Pebble (tiny asteroid)",
+  "gravity": 0.2,
+  "throttleCap": 0.12,
+  "atmosphere": {
+    "surfaceDensity": 0,
+    "scaleHeight": 1,
+    "wind": 0,
+    "gust": 0,
+    "windDir": 0
+  },
+  "terrain": {
+    "seed": 777,
+    "amplitude": 60,
+    "frequency": 0.0035,
+    "craters": 90,
+    "extent": 1500
+  },
+  "sky": {
+    "color": "#000000",
+    "stars": true,
+    "spin": 0.03,
+    "planet": {
+      "color": "#d9a066",
+      "emissive": "#2a1808",
+      "radius": 3500,
+      "pos": [
+        -13000,
+        6500,
+        17000
+      ],
+      "ring": {
+        "inner": 1.4,
+        "outer": 2.3,
+        "color": "#c9b090"
+      }
+    }
+  },
+  "sun": {
+    "color": "#fff0d8",
+    "intensity": 3.4,
+    "dir": [
+      0.7,
+      0.25,
+      0.5
+    ]
+  },
+  "ambient": {
+    "sky": "#161a26",
+    "ground": "#0e0c0a",
+    "intensity": 0.35
+  },
+  "ground": {
+    "base": "#6f6a64"
+  },
+  "dust": {
+    "color": "#a8a29a"
+  }
+}

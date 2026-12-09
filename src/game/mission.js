@@ -1,3 +1,4 @@
+import { Tutorial } from './tutorial.js';
 // Mission state machine + scoring (pure logic).
 export const SETTLE_TIME = 2;
 
@@ -36,6 +37,7 @@ export class Mission {
     this.result = null;
     this.lastTouch = null;
     this.phase = this.def.cargo ? 'pickup' : 'deliver';
+    this.tutorial = this.def.tutorial ? new Tutorial(this.def.tutorial) : null;
   }
 
   // The pad the player should currently be heading for.
@@ -52,7 +54,7 @@ export class Mission {
 
   fail(reason) { this.state = 'fail'; this.failReason = reason; }
 
-  update(flight, dt) {
+  update(flight, dt, input = {}) {
     if (this.state !== 'active') return;
     this.time += dt;
 
@@ -70,6 +72,7 @@ export class Mission {
     flight.events.length = 0;
     if (this.state !== 'active') return;
 
+    this.tutorial?.update(flight, this, input, dt);
     this.onPad = flight.grounded && this.distanceToTarget(flight.pos) <= this.goal.r;
     this.settle = this.onPad ? this.settle + dt : 0;
 
@@ -81,8 +84,9 @@ export class Mission {
         this.settle = 0; this.onPad = false;
         this.message = `Cargo loaded (${this.def.cargo.mass} kg). Deliver it to the green pad`;
       }
-    } else if (this.settle >= SETTLE_TIME && this.lastTouch) {
+    } else if (this.settle >= SETTLE_TIME && this.lastTouch && (!this.tutorial || this.tutorial.onLast)) {
       this.state = 'success';
+      this.tutorial?.complete();
       this.result = computeScore({
         quality: this.lastTouch.quality,
         vV: this.lastTouch.vV,

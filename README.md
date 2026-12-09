@@ -11,6 +11,19 @@ python3 -m http.server 8000
 
 ES modules need an HTTP server; `file://` will not work.
 
+## Missions
+
+| id | world | hopper | type |
+|---|---|---|---|
+| `tut-01` Flight School | Moon | Scout | guided tutorial |
+| `moon-01` First Hop | Moon | Scout | safe landing |
+| `mars-01` Dust Landing | Mars | Scout | precision landing, wind |
+| `mars-02` Dust Run | Mars | Cargo Mule | cargo transport |
+| `ast-01` Rubble Pile | Asteroid | Scout | safe landing, near-zero g |
+| `ast-02` Ore Haul | Asteroid | Cargo Mule | cargo transport |
+
+Add content by dropping JSON into `data/` and listing mission ids in `data/missions/index.json`.
+
 ## Controls
 
 Space/Shift throttle up/down, Z full, X cut, W/S pitch, A/D roll, Q/E yaw, F cycle flight assist, R restart, M mute, Esc pause.

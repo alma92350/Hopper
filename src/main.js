@@ -42,8 +42,8 @@ async function loadMission(def) {
   const pads = [{ ...def.start, role: 'start' }, ...(def.pickup ? [{ ...def.pickup, role: 'pickup' }] : []), { ...def.target, role: 'target' }];
   const terrain = createTerrain(world.terrain, pads);
   const scene = new THREE.Scene();
-  buildWorld(scene, world, terrain, pads);
-  ctx = { def, world, hopper, terrain, scene, dust: new Dust(scene, world.dust.color) };
+  const built = buildWorld(scene, world, terrain, pads);
+  ctx = { def, world, hopper, terrain, scene, sky: built.sky, spin: built.spin, dust: new Dust(scene, world.dust.color) };
   return ctx;
 }
 
@@ -52,7 +52,8 @@ const controls = new Controls();
 const save = store.load();
 let sound = null;
 let difficultyKey = save.settings.difficulty in difficulties ? save.settings.difficulty : 'cadet';
-let flight, mission, selected = missions[0];
+let flight, mission, selected = save.missions['tut-01'] ? missions.find((m) => m.id !== 'tut-01') : missions[0];
+let lastStep = 0;
 let screen = 'menu'; // menu | flying | paused | debrief
 
 function showScreen(name) {
@@ -69,6 +70,8 @@ function startMission() {
   flight = new Flight({ hopper, world, difficulty: diff, terrain });
   const s = def.start, t = def.pickup || def.target;
   flight.reset(s.x, s.z, Math.atan2(-(t.x - s.x), -(t.z - s.z)));
+  if (def.fuelScale) flight.fuel = flight.fuel0 = flight.fuel * def.fuelScale;
+  lastStep = 0;
   mission = new Mission(def, diff, hopper);
   window.__hopper = { flight, mission, terrain }; // handy for tests and tinkering
   showScreen('flying');
@@ -123,9 +126,10 @@ controls.on('Enter', () => { if (screen === 'menu' && !$('launch').disabled) $('
 // ---- debrief ----
 function debrief() {
   const ok = mission.state === 'success';
-  $('d-title').textContent = ok ? 'TOUCHDOWN' : 'MISSION FAILED';
+  const tut = ctx.def.type === 'tutorial';
+  $('d-title').textContent = ok ? (tut ? 'FLIGHT SCHOOL COMPLETE' : 'TOUCHDOWN') : 'MISSION FAILED';
   $('d-title').className = ok ? 'win' : 'lose';
-  $('d-reason').textContent = ok ? 'Smooth landing. Mission control is delighted.' : mission.failReason;
+  $('d-reason').textContent = ok ? (tut ? 'You can fly. Try the real missions next.' : 'Smooth landing. Mission control is delighted.') : mission.failReason;
   const rows = [];
   if (ok) {
     const r = mission.result, t = mission.lastTouch;
@@ -164,7 +168,8 @@ function frame(now) {
       const hadCrash = flight.events.some((e) => e.type === 'crash');
       if (hadTouch) sound?.touchdown(flight.lastImpact.quality === 'hard');
       if (hadCrash) sound?.crash();
-      mission.update(flight, STEP);
+      mission.update(flight, STEP, input);
+      if (mission.tutorial && mission.tutorial.index !== lastStep) { lastStep = mission.tutorial.index; if (mission.state === 'active') sound?.success(); }
       acc -= STEP;
       if (mission.state !== 'active') { debrief(); break; }
     }
@@ -184,7 +189,10 @@ function frame(now) {
     camera.position.set(def.start.x - 60, terrain.heightAt(def.start.x - 60, def.start.z + 80) + 25, def.start.z + 80);
     camera.lookAt(def.target.x, 40, def.target.z);
   }
-  if (ctx) renderer.render(ctx.scene, camera);
+  if (ctx) {
+    ctx.sky.rotation.y = (flight && screen !== 'menu' ? flight.time : now / 1000) * ctx.spin;
+    renderer.render(ctx.scene, camera);
+  }
 }
 renderer.setAnimationLoop(frame);
 

@@ -26,7 +26,7 @@ function descend(f, mission, seconds = 150) {
     let t = 0;
     if (!f.grounded) {
       const want = -Math.min(8, Math.max(0.8, f.agl * 0.15));
-      t = Math.max(0, Math.min(1, (f.gravity + (want - f.vel.y) * 1.5) * f.mass / f.hopper.maxThrust));
+      t = Math.max(0, Math.min(1, (f.gravity + (want - f.vel.y) * 1.5) * f.mass / f.thrustMax));
     }
     f.throttle = t; f.step(dt, idle); f.throttle = t;
     mission.update(f, dt);
@@ -77,7 +77,7 @@ test('wind pushes a hovering hopper downwind', () => {
   const { flight } = setup(def, diffs.pilot);
   flight.reset(0, 0, 0, 60);
   for (let i = 0; i < 120 * 10; i++) {
-    const t = Math.max(0, Math.min(1, flight.gravity * flight.mass / flight.hopper.maxThrust));
+    const t = Math.max(0, Math.min(1, flight.gravity * flight.mass / flight.thrustMax));
     flight.throttle = t; flight.step(1 / 120, idle); flight.throttle = t;
   }
   const along = flight.vel.x * Math.cos(0.6) + flight.vel.z * Math.sin(0.6);
@@ -111,4 +111,27 @@ test('precision landing: accuracy bonus favours the pad centre', () => {
     return mission.result.parts.accuracy;
   };
   assert.ok(score(0) > score(8));
+});
+
+test('asteroid: throttle cap makes gentle hovering possible', () => {
+  const def = missions.find((m) => m.id === 'ast-01');
+  const { flight, world, hopper } = setup(def, diffs.pilot);
+  assert.ok(world.throttleCap < 0.5);
+  assert.ok(flight.thrustMax < hopper.maxThrust);
+  flight.reset(0, 0, 0, 50);
+  const hover = flight.gravity * flight.mass / flight.thrustMax;
+  assert.ok(hover > 0.15 && hover < 0.7, `hover throttle ${hover.toFixed(2)} should be in the usable middle of the range`);
+  for (let i = 0; i < 120 * 20; i++) { flight.throttle = hover; flight.step(1 / 120, idle); flight.throttle = hover; }
+  assert.ok(Math.abs(flight.vel.y) < 0.2, `vs ${flight.vel.y.toFixed(3)}`);
+});
+
+test('asteroid missions are winnable: vertical landing and cargo with the Mule', () => {
+  for (const id of ['ast-01', 'ast-02']) {
+    const def = missions.find((m) => m.id === id);
+    const { flight, mission } = setup(def, diffs.cadet);
+    flight.reset(def.target.x, def.target.z, 0, 60);
+    if (def.cargo) { mission.phase = 'deliver'; flight.payload = def.cargo.mass; }
+    descend(flight, mission, 400);
+    assert.equal(mission.state, 'success', `${id}: ${mission.failReason}`);
+  }
 });

@@ -66,7 +66,8 @@ export function buildWorld(scene, world, terrain, pads) {
     scene.add(g);
   });
 
-  // Sky: stars + a distant Earth
+  // Sky: stars + a distant planet (optionally ringed). The group can spin to suggest a rotating body.
+  const sky = new THREE.Group();
   if (world.sky.stars) {
     const pts = new Float32Array(3000 * 3), v = new THREE.Vector3();
     for (let i = 0; i < 3000; i++) {
@@ -76,13 +77,23 @@ export function buildWorld(scene, world, terrain, pads) {
     const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pts, 3));
     const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false }));
     stars.frustumCulled = false;
-    scene.add(stars);
+    sky.add(stars);
   }
-  if (world.sky.earth) {
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 24), new THREE.MeshLambertMaterial({ color: 0x3d78c4, emissive: 0x0a1f40 }));
-    earth.position.set(-14000, 9000, -16000);
-    scene.add(earth);
+  const pl = world.sky.planet;
+  if (pl) {
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(pl.radius, 32, 24), new THREE.MeshLambertMaterial({ color: pl.color, emissive: pl.emissive }));
+    planet.position.set(...pl.pos);
+    sky.add(planet);
+    if (pl.ring) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(pl.radius * pl.ring.inner, pl.radius * pl.ring.outer, 96),
+        new THREE.MeshBasicMaterial({ color: pl.ring.color, side: THREE.DoubleSide, transparent: true, opacity: 0.55, fog: false }));
+      ring.position.copy(planet.position);
+      ring.rotation.x = Math.PI / 2 - 0.35; // tilted ring plane
+      sky.add(ring);
+    }
   }
+  scene.add(sky);
 
   scene.background = new THREE.Color(world.sky.color);
   if (world.sky.top) {
@@ -100,7 +111,7 @@ export function buildWorld(scene, world, terrain, pads) {
   sun.position.set(...world.sun.dir).multiplyScalar(1000);
   const amb = world.ambient;
   scene.add(sun, new THREE.HemisphereLight(new THREE.Color(amb.sky), new THREE.Color(amb.ground), amb.intensity));
-  return { padObjs };
+  return { padObjs, sky, spin: world.sky.spin || 0 };
 }
 
 // Ballistic dust kicked up by the engine plume (airless: no drag, just gravity).
@@ -124,8 +135,9 @@ export class Dust {
 
   update(dt, flight, terrain) {
     const g = flight.gravity, a = flight.agl, drag = Math.exp(-dt * 1.2 * Math.min(1, flight.density() * 4));
-    if (!flight.crashed && flight.throttle > 0.05 && a < 30) {
-      const rate = 260 * flight.throttle * (1 - a / 30);
+    const power = flight.throttle * (flight.world.throttleCap ?? 1); // actual engine output 0..1
+    if (!flight.crashed && power > 0.02 && a < 30) {
+      const rate = 260 * power * (1 - a / 30);
       for (let k = Math.random() < (rate * dt) % 1 ? 1 : 0, c = Math.floor(rate * dt) + k; c > 0; c--) this.spawn(flight, terrain);
     }
     for (let i = 0; i < this.n; i++) {
@@ -141,10 +153,10 @@ export class Dust {
 
   spawn(flight, terrain) {
     const i = this.next; this.next = (this.next + 1) % this.n;
-    const j = i * 3, ang = Math.random() * Math.PI * 2, sp = (4 + Math.random() * 14) * (1 + flight.throttle);
+    const j = i * 3, ang = Math.random() * Math.PI * 2, sp = (4 + Math.random() * 14) * (1 + flight.throttle * (flight.world.throttleCap ?? 1));
     this.pos[j] = flight.pos.x + Math.cos(ang) * 2; this.pos[j + 2] = flight.pos.z + Math.sin(ang) * 2;
     this.pos[j + 1] = terrain.heightAt(this.pos[j], this.pos[j + 2]) + 0.3;
     this.vel[j] = Math.cos(ang) * sp; this.vel[j + 2] = Math.sin(ang) * sp; this.vel[j + 1] = 1 + Math.random() * 3;
-    this.life[i] = 3 + Math.random() * 2;
+    this.life[i] = (3 + Math.random() * 2) * Math.min(1, 1.5 * Math.sqrt(flight.gravity / 1.62)); // low gravity: shorter life, or puffs hang forever
   }
 }

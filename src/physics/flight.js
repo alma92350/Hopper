@@ -65,7 +65,9 @@ export class Flight {
   get agl() { return this.pos.y - this.hopper.legHeight - this.ground; }
   get hSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
   get tilt() { return Math.acos(clamp(_up.set(0, 1, 0).applyQuaternion(this.q).y, -1, 1)); }
-  get twr() { return (this.hopper.maxThrust / this.mass) / this.gravity; }
+  // Some worlds (e.g. the asteroid) cap the throttle so gentle hovering is possible.
+  get thrustMax() { return this.hopper.maxThrust * (this.world.throttleCap ?? 1); }
+  get twr() { return (this.thrustMax / this.mass) / this.gravity; }
 
   density() {
     const a = this.world.atmosphere;
@@ -96,7 +98,7 @@ export class Flight {
       this.throttle = 0;
       if (!this.fuelOutSent) { this.fuelOutSent = true; this.events.push({ type: 'fuelEmpty' }); }
     }
-    const thrust = h.maxThrust * this.throttle;
+    const thrust = this.thrustMax * this.throttle;
     this.fuel = Math.max(0, this.fuel - (thrust / (h.isp * G0)) * dt);
     const mass = this.mass;
 

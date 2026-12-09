@@ -50,7 +50,13 @@ export const hud = {
     el.wind.textContent = wsp.toFixed(0);
     const fwd = new V3(0, 0, -1).applyQuaternion(f.q), rgt = new V3(1, 0, 0).applyQuaternion(f.q);
     el.warrow.style.transform = `rotate(${Math.atan2(f.windX * rgt.x + f.windZ * rgt.z, f.windX * fwd.x + f.windZ * fwd.z) * 57.3}deg)`;
-    el.obj.innerHTML = `<span>${mission.objective}${f.payload ? ` \u00b7 cargo ${f.payload} kg` : ''}</span>`;
+    const tut = mission.tutorial;
+    if (tut && !tut.done) {
+      const st = tut.step, extra = st.type === 'hover' ? ` (${Math.min(st.seconds, tut.timer).toFixed(0)}/${st.seconds} s)` : '';
+      el.obj.innerHTML = `<span>TUTORIAL ${tut.index + 1}/${tut.steps.length} \u00b7 ${st.text}${extra}</span>`;
+    } else {
+      el.obj.innerHTML = `<span>${mission.objective}${f.payload ? ` \u00b7 cargo ${f.payload} kg` : ''}</span>`;
+    }
     el.dist.textContent = mission.distanceToTarget(f.pos).toFixed(0);
     const t = Math.floor(mission.time);
     el.timer.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;

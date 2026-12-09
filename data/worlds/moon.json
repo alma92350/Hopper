@@ -18,8 +18,18 @@
   },
   "sky": {
     "color": "#000000",
-    "earth": true,
-    "stars": true
+    "stars": true,
+    "spin": 0,
+    "planet": {
+      "color": "#3d78c4",
+      "emissive": "#0a1f40",
+      "radius": 1400,
+      "pos": [
+        -14000,
+        9000,
+        -16000
+      ]
+    }
   },
   "sun": {
     "color": "#fff4e0",

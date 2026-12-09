@@ -1,0 +1,71 @@
+{
+  "id": "tut-01",
+  "world": "moon",
+  "hopper": "scout",
+  "type": "tutorial",
+  "title": "Flight School",
+  "briefing": "A guided first flight on the Moon: throttle, hovering, turning, tilting to move, braking and landing. Follow the instructions at the top of the screen. Cadet is recommended and you get extra fuel.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": 250,
+    "z": -250,
+    "r": 24
+  },
+  "par": {
+    "time": 300
+  },
+  "fuelScale": 1.4,
+  "tutorial": [
+    {
+      "type": "throttle",
+      "min": 0.5,
+      "text": "Hold SPACE to raise the throttle (the THR bar) until the hopper lifts off."
+    },
+    {
+      "type": "altitude",
+      "min": 20,
+      "text": "You're flying! Keep the throttle up and climb to 20 m (ALT)."
+    },
+    {
+      "type": "hover",
+      "min": 10,
+      "max": 45,
+      "vs": 1.0,
+      "seconds": 4,
+      "text": "Now hover: tap SHIFT to lower the throttle until the climb stops (V/S near 0), and hold between 10 and 45 m."
+    },
+    {
+      "type": "input",
+      "axis": "yaw",
+      "text": "Turn: press Q or E to yaw the hopper left or right."
+    },
+    {
+      "type": "hspeed",
+      "min": 6,
+      "text": "Move: hold W to tilt the nose down. Tilted thrust pushes you sideways. Reach 6 m/s (H/S)."
+    },
+    {
+      "type": "hspeedBelow",
+      "max": 2,
+      "text": "Brake: tilt back with S until your horizontal speed (H/S) is under 2 m/s. There is no air to slow you."
+    },
+    {
+      "type": "near",
+      "radius": 120,
+      "text": "Fly to the green marker. Tilt toward it, coast, then brake before you arrive."
+    },
+    {
+      "type": "land",
+      "text": "Descend gently over the pad. Keep V/S in green, level out, touch down inside the ring and hold still for 2 s."
+    }
+  ],
+  "medals": {
+    "bronze": 800,
+    "silver": 1300,
+    "gold": 1800
+  }
+}
