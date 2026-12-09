@@ -1,35 +1,30 @@
-// Keyboard + pointer-lock mouse input. Exposes normalised axes in `state`.
+// Keyboard input. `state` gives continuous axes; `on(code, fn)` gives one-shot key presses.
 export class Controls {
-  constructor(canvas, overlay) {
+  constructor() {
     this.keys = new Set();
-    this.lookX = 0; this.lookY = 0;
-    this.canvas = canvas;
-    this.overlay = overlay;
-
-    addEventListener('keydown', (e) => this.keys.add(e.code));
+    this.handlers = new Map();
+    addEventListener('keydown', (e) => {
+      if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
+      if (e.repeat) return;
+      this.keys.add(e.code);
+      this.handlers.get(e.code)?.();
+    });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
-    overlay.addEventListener('click', () => canvas.requestPointerLock());
-    document.addEventListener('pointerlockchange', () => {
-      overlay.hidden = document.pointerLockElement === canvas;
-    });
-    addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement !== canvas) return;
-      this.lookX += e.movementX; this.lookY += e.movementY;
-    });
   }
 
+  on(code, fn) { this.handlers.set(code, fn); }
   axis(pos, neg) { return (this.keys.has(pos) ? 1 : 0) - (this.keys.has(neg) ? 1 : 0); }
 
   get state() {
+    const k = this.keys;
     return {
-      pitch: this.axis('KeyW', 'KeyS'),
-      roll: this.axis('KeyD', 'KeyA'),
+      pitch: this.axis('KeyW', 'KeyS') || this.axis('ArrowUp', 'ArrowDown'),
+      roll: this.axis('KeyD', 'KeyA') || this.axis('ArrowRight', 'ArrowLeft'),
       yaw: this.axis('KeyQ', 'KeyE'),
       thrust: this.axis('Space', 'ShiftLeft'),
-      lookX: this.lookX, lookY: this.lookY,
+      full: k.has('KeyZ'),
+      cut: k.has('KeyX'),
     };
   }
-
-  consumeLook() { this.lookX = 0; this.lookY = 0; }
 }

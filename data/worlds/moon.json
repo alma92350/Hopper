@@ -1,0 +1,10 @@
+{
+  "id": "moon",
+  "name": "Selene (airless moon)",
+  "gravity": 1.62,
+  "atmosphere": { "surfaceDensity": 0, "scaleHeight": 1, "wind": 0 },
+  "terrain": { "seed": 1337, "amplitude": 28, "frequency": 0.0022, "craters": 70, "extent": 1500 },
+  "sky": { "color": "#000000", "earth": true, "stars": true },
+  "sun": { "color": "#fff4e0", "intensity": 3.2, "dir": [-0.8, 0.35, -0.45] },
+  "ground": { "base": "#8a857c" }
+}

@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+import { mulberry32 } from '../core/noise.js';
+
+// Builds the static scene for a world: terrain, rocks, pads, sky.
+export function buildWorld(scene, world, terrain, pads) {
+  const rnd = mulberry32(world.terrain.seed + 7);
+  const base = new THREE.Color(world.ground.base);
+
+  // Near terrain (10 m cells) + a coarse outer ring so the horizon never ends.
+  const mesh = (size, seg, y) => {
+    const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2);
+    const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const h = terrain.heightAt(p.getX(i), p.getZ(i));
+      p.setY(i, h + y);
+      const shade = 0.78 + 0.22 * Math.sin(p.getX(i) * 0.37) * Math.cos(p.getZ(i) * 0.41) + (rnd() - 0.5) * 0.18;
+      c.copy(base).multiplyScalar(Math.min(1.25, Math.max(0.5, shade + h * 0.004)));
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  };
+  scene.add(mesh(3200, 320, 0));
+  scene.add(mesh(40000, 160, -1.5));
+
+  // Boulders: give the eye something to judge speed and height against.
+  const N = 2500;
+  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x6e6a63, flatShading: true }), N);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), t = new THREE.Vector3();
+  let n = 0;
+  while (n < N) {
+    const x = (rnd() * 2 - 1) * 1500, z = (rnd() * 2 - 1) * 1500;
+    if (pads.some(p => Math.hypot(p.x - x, p.z - z) < p.r * 2.4)) continue;
+    const r = 0.4 + Math.pow(rnd(), 3) * 5;
+    e.set(rnd() * 6, rnd() * 6, rnd() * 6);
+    q.setFromEuler(e);
+    s.set(r * (0.8 + rnd() * 0.5), r * (0.6 + rnd() * 0.4), r * (0.8 + rnd() * 0.5));
+    t.set(x, terrain.heightAt(x, z) + r * 0.2, z);
+    rocks.setMatrixAt(n++, m.compose(t, q, s));
+  }
+  scene.add(rocks);
+
+  // Pads
+  const padObjs = [];
+  pads.forEach((p, i) => {
+    const target = i === pads.length - 1;
+    const y = terrain.heightAt(p.x, p.z);
+    const g = new THREE.Group();
+    g.position.set(p.x, y, p.z);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.3, 48), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }));
+    disc.position.y = 0.1;
+    const ringCol = target ? 0x33ff88 : 0xffb030;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.82, p.r * 0.93, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ringCol }));
+    ring.position.y = 0.27;
+    const cross = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.08, p.r * 0.16, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ringCol }));
+    cross.position.y = 0.27;
+    g.add(disc, ring, cross);
+    if (target) {
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 60, 8), new THREE.MeshBasicMaterial({ color: 0x33ff88 }));
+      beacon.position.y = 30;
+      g.add(beacon);
+      padObjs.push({ beacon });
+    }
+    scene.add(g);
+  });
+
+  // Sky: stars + a distant Earth
+  if (world.sky.stars) {
+    const pts = new Float32Array(3000 * 3), v = new THREE.Vector3();
+    for (let i = 0; i < 3000; i++) {
+      v.set(rnd() - 0.5, rnd() - 0.2, rnd() - 0.5).normalize().multiplyScalar(30000);
+      pts.set([v.x, v.y, v.z], i * 3);
+    }
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false }));
+    stars.frustumCulled = false;
+    scene.add(stars);
+  }
+  if (world.sky.earth) {
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 24), new THREE.MeshLambertMaterial({ color: 0x3d78c4, emissive: 0x0a1f40 }));
+    earth.position.set(-14000, 9000, -16000);
+    scene.add(earth);
+  }
+
+  scene.background = new THREE.Color(world.sky.color);
+  const sun = new THREE.DirectionalLight(world.sun.color, world.sun.intensity);
+  sun.position.set(...world.sun.dir).multiplyScalar(1000);
+  scene.add(sun, new THREE.HemisphereLight(0x222a38, 0x15110d, 0.55));
+  return { padObjs };
+}
+
+// Ballistic dust kicked up by the engine plume (airless: no drag, just gravity).
+export class Dust {
+  constructor(scene, count = 500) {
+    this.n = count;
+    this.pos = new Float32Array(count * 3);
+    this.vel = new Float32Array(count * 3);
+    this.life = new Float32Array(count);
+    this.next = 0;
+    for (let i = 0; i < count; i++) this.pos[i * 3 + 1] = -1e5;
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    this.points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xc9c2b4, size: 1.6, transparent: true, opacity: 0.7, depthWrite: false }));
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+
+  update(dt, flight, terrain) {
+    const g = flight.gravity, a = flight.agl;
+    if (!flight.crashed && flight.throttle > 0.05 && a < 30) {
+      const rate = 260 * flight.throttle * (1 - a / 30);
+      for (let k = Math.random() < (rate * dt) % 1 ? 1 : 0, c = Math.floor(rate * dt) + k; c > 0; c--) this.spawn(flight, terrain);
+    }
+    for (let i = 0; i < this.n; i++) {
+      if (this.life[i] <= 0) continue;
+      this.life[i] -= dt;
+      const j = i * 3;
+      this.vel[j + 1] -= g * dt;
+      this.pos[j] += this.vel[j] * dt; this.pos[j + 1] += this.vel[j + 1] * dt; this.pos[j + 2] += this.vel[j + 2] * dt;
+      if (this.life[i] <= 0 || this.pos[j + 1] < terrain.heightAt(this.pos[j], this.pos[j + 2])) { this.life[i] = 0; this.pos[j + 1] = -1e5; }
+    }
+    this.points.geometry.attributes.position.needsUpdate = true;
+  }
+
+  spawn(flight, terrain) {
+    const i = this.next; this.next = (this.next + 1) % this.n;
+    const j = i * 3, ang = Math.random() * Math.PI * 2, sp = (4 + Math.random() * 14) * (1 + flight.throttle);
+    this.pos[j] = flight.pos.x + Math.cos(ang) * 2; this.pos[j + 2] = flight.pos.z + Math.sin(ang) * 2;
+    this.pos[j + 1] = terrain.heightAt(this.pos[j], this.pos[j + 2]) + 0.3;
+    this.vel[j] = Math.cos(ang) * sp; this.vel[j + 2] = Math.sin(ang) * sp; this.vel[j + 1] = 1 + Math.random() * 3;
+    this.life[i] = 3 + Math.random() * 2;
+  }
+}

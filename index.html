@@ -11,16 +11,57 @@
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div id="hud">
-    <div id="fps">-- fps</div>
-    <div id="readout"></div>
+
+  <div id="cockpit"><i class="strut l"></i><i class="strut r"></i><div class="dash"></div></div>
+
+  <div id="hud" hidden>
+    <div id="panel">
+      <div class="row"><span>ALT</span><b id="h-alt">0</b><small>m</small></div>
+      <div class="row"><span>V/S</span><b id="h-vs">0.0</b><small>m/s</small></div>
+      <div class="row"><span>H/S</span><b id="h-hs">0.0</b><small>m/s</small></div>
+      <div class="row"><span>TILT</span><b id="h-tilt">0</b><small>&deg;</small></div>
+      <div class="bar"><span>FUEL</span><div><i id="h-fuel"></i></div></div>
+      <div class="bar"><span>THR</span><div><i id="h-thr"></i></div></div>
+      <div class="lim" id="h-lim"></div>
+    </div>
+    <canvas id="adi" width="140" height="140"></canvas>
+    <div id="tgt"><span>PAD</span> <b id="h-dist">0</b> m</div>
+    <div id="timer">0:00</div>
+    <div id="msg"></div>
+    <div id="warn"></div>
+    <div id="assist"></div>
+    <div id="marker" hidden><i></i><span></span></div>
   </div>
-  <div id="start">
+
+  <section class="screen" id="menu">
     <h1>HOPPER</h1>
-    <p>M0 skeleton &middot; <span id="ver">dev</span></p>
-    <p><b>Click</b> to fly</p>
-    <p class="keys">W/S pitch &middot; A/D roll &middot; Q/E yaw &middot; Space/Shift up/down &middot; mouse look</p>
-  </div>
+    <p class="sub">M1 &middot; <span id="ver">dev</span></p>
+    <div class="card">
+      <h2 id="m-title"></h2>
+      <p id="m-brief"></p>
+      <p class="meta" id="m-meta"></p>
+      <div id="m-diff" class="choices"></div>
+      <p class="meta" id="m-blurb"></p>
+      <button id="launch">LAUNCH</button>
+    </div>
+    <p class="keys">
+      <b>Space</b> / <b>Shift</b> throttle up / down &middot; <b>Z</b> full &middot; <b>X</b> cut<br>
+      <b>W S</b> pitch &middot; <b>A D</b> roll &middot; <b>Q E</b> yaw &middot; <b>F</b> flight assist &middot; <b>R</b> restart &middot; <b>M</b> mute &middot; <b>Esc</b> pause
+    </p>
+  </section>
+
+  <section class="screen" id="pause" hidden>
+    <h1>PAUSED</h1>
+    <button id="resume">RESUME</button>
+    <button id="quit" class="ghost">ABORT TO MENU</button>
+  </section>
+
+  <section class="screen" id="debrief" hidden>
+    <h1 id="d-title"></h1>
+    <div class="card"><p id="d-reason"></p><table id="d-table"></table><p id="d-medal"></p>
+      <button id="retry">FLY AGAIN</button><button id="tomenu" class="ghost">MENU</button></div>
+  </section>
+
   <div id="nogl" hidden>WebGL2 is required to run Hopper.</div>
   <script type="module" src="./src/main.js"></script>
 </body>

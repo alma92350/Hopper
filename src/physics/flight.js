@@ -1,0 +1,190 @@
+// Hopper flight model: pure logic (no DOM). Runs at a fixed timestep.
+// Body frame: +Y is the thrust axis ("up"), -Z is forward, +X is right.
+import { Vector3, Quaternion } from '../../vendor/three/three.module.js';
+
+export const G0 = 9.80665;
+const WORLD_UP = new Vector3(0, 1, 0);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const _up = new Vector3(), _f = new Vector3(), _u = new Vector3(), _axis = new Vector3();
+const _dq = new Quaternion(), _inv = new Quaternion(), _foot = new Vector3();
+const _n = { x: 0, y: 1, z: 0 };
+
+export function landingTolerances(hopper, difficulty) {
+  const k = difficulty.tolerance, l = hopper.landing;
+  return { soft: l.soft * k, hard: l.hard * k, horizontal: l.horizontal * k, tilt: (l.tilt * k * Math.PI) / 180 };
+}
+
+// perfect | hard | crash
+export function classifyTouchdown(tol, { vV, vH, tilt }) {
+  if (vV <= tol.soft && vH <= tol.horizontal && tilt <= tol.tilt) return 'perfect';
+  if (vV <= tol.hard && vH <= tol.horizontal * 1.8 && tilt <= tol.tilt * 1.5) return 'hard';
+  return 'crash';
+}
+
+export class Flight {
+  constructor({ hopper, world, difficulty, terrain }) {
+    this.hopper = hopper;
+    this.world = world;
+    this.difficulty = difficulty;
+    this.terrain = terrain;
+    this.tol = landingTolerances(hopper, difficulty);
+    this.pos = new Vector3();
+    this.vel = new Vector3();
+    this.q = new Quaternion();
+    this.w = new Vector3(); // body-space angular velocity (rad/s)
+    this.events = [];
+    this.reset(0, 0, 0);
+  }
+
+  // Place the hopper on the ground at (x, z) facing `heading` (rad about +Y).
+  reset(x, z, heading, airborneAgl = 0) {
+    const h = this.hopper;
+    this.pos.set(x, this.terrain.heightAt(x, z) + h.legHeight + airborneAgl, z);
+    this.vel.set(0, 0, 0);
+    this.q.setFromAxisAngle(WORLD_UP, heading);
+    this.w.set(0, 0, 0);
+    this.fuel = h.fuelCapacity * this.difficulty.fuel;
+    this.fuel0 = this.fuel;
+    this.throttle = 0;
+    this.grounded = airborneAgl === 0;
+    this.crashed = false;
+    this.hull = 1;
+    this.assist = this.difficulty.assist;
+    this.fuelOutSent = false;
+    this.events.length = 0;
+    this.lastImpact = null;
+  }
+
+  get mass() { return this.hopper.dryMass + this.fuel; }
+  get gravity() { return this.world.gravity; }
+  get ground() { return this.terrain.heightAt(this.pos.x, this.pos.z); }
+  get agl() { return this.pos.y - this.hopper.legHeight - this.ground; }
+  get hSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
+  get tilt() { return Math.acos(clamp(_up.set(0, 1, 0).applyQuaternion(this.q).y, -1, 1)); }
+  get twr() { return (this.hopper.maxThrust / this.mass) / this.gravity; }
+
+  density() {
+    const a = this.world.atmosphere;
+    return a.surfaceDensity * Math.exp(-Math.max(0, this.agl) / a.scaleHeight);
+  }
+
+  step(dt, input) {
+    if (this.crashed) return;
+    const h = this.hopper, g = this.gravity;
+
+    // --- throttle & fuel ---
+    if (input.cut) this.throttle = 0;
+    else if (input.full) this.throttle = 1;
+    else this.throttle = clamp(this.throttle + input.thrust * h.throttleRate * dt, 0, 1);
+    if (this.fuel <= 0) {
+      this.throttle = 0;
+      if (!this.fuelOutSent) { this.fuelOutSent = true; this.events.push({ type: 'fuelEmpty' }); }
+    }
+    const thrust = h.maxThrust * this.throttle;
+    this.fuel = Math.max(0, this.fuel - (thrust / (h.isp * G0)) * dt);
+    const mass = this.mass;
+
+    _up.set(0, 1, 0).applyQuaternion(this.q);
+
+    // --- takeoff / resting on the ground ---
+    if (this.grounded) {
+      if ((thrust / mass) * _up.y > g * 1.02) {
+        this.grounded = false;
+      } else {
+        this.vel.set(0, 0, 0);
+        this.w.set(0, clamp(input.yaw, -1, 1) * 0.5, 0);
+        this.rotate(dt);
+        if (this.tilt > this.tol.tilt * 1.6) this.crash('tilt', { vV: 0, vH: 0, tilt: this.tilt });
+        return;
+      }
+    }
+
+    this.updateAttitude(dt, input);
+
+    // --- translation ---
+    _up.set(0, 1, 0).applyQuaternion(this.q);
+    let ax = (_up.x * thrust) / mass, ay = (_up.y * thrust) / mass - g, az = (_up.z * thrust) / mass;
+    const rho = this.density();
+    if (rho > 0) {
+      const wind = (this.world.atmosphere.wind || 0) * this.difficulty.wind;
+      const rx = this.vel.x - wind, ry = this.vel.y, rz = this.vel.z;
+      const s = (-0.5 * rho * h.cd * h.area * Math.hypot(rx, ry, rz)) / mass;
+      ax += s * rx; ay += s * ry; az += s * rz;
+    }
+    this.vel.x += ax * dt; this.vel.y += ay * dt; this.vel.z += az * dt;
+    this.pos.addScaledVector(this.vel, dt);
+
+    this.collide();
+  }
+
+  updateAttitude(dt, input) {
+    const a = this.hopper.rcsTorque / this.hopper.inertia, da = a * dt, w = this.w;
+    const noPitch = Math.abs(input.pitch) < 0.05, noRoll = Math.abs(input.roll) < 0.05;
+    w.x -= input.pitch * da;  // W: nose down
+    w.z -= input.roll * da;   // D: roll right
+    w.y += input.yaw * da;    // Q: yaw left
+
+    if (this.assist >= 1) {
+      if (Math.abs(input.yaw) < 0.05) w.y -= clamp(w.y, -da, da);
+      if (this.assist === 1) {
+        if (noPitch) w.x -= clamp(w.x, -da, da);
+        if (noRoll) w.z -= clamp(w.z, -da, da);
+      } else {
+        // auto-level: command a rate proportional to the tilt error
+        _inv.copy(this.q).invert();
+        _u.copy(WORLD_UP).applyQuaternion(_inv); // world up in body axes
+        const ex = clamp(_u.z * 2, -1, 1), ez = clamp(-_u.x * 2, -1, 1);
+        if (noPitch) w.x += clamp(ex - w.x, -da, da);
+        if (noRoll) w.z += clamp(ez - w.z, -da, da);
+      }
+    }
+    w.x = clamp(w.x, -3, 3); w.y = clamp(w.y, -3, 3); w.z = clamp(w.z, -3, 3);
+    this.rotate(dt);
+  }
+
+  rotate(dt) {
+    const m = this.w.length();
+    if (m < 1e-6) return;
+    _axis.copy(this.w).divideScalar(m);
+    this.q.multiply(_dq.setFromAxisAngle(_axis, m * dt)).normalize();
+  }
+
+  collide() {
+    const h = this.hopper, s = h.legSpan;
+    let worst = 0;
+    for (let i = 0; i < 4; i++) {
+      _foot.set(i & 1 ? s : -s, -h.legHeight, i & 2 ? s : -s).applyQuaternion(this.q).add(this.pos);
+      worst = Math.max(worst, this.terrain.heightAt(_foot.x, _foot.z) - _foot.y);
+    }
+    if (worst <= 0) return;
+    this.pos.y += worst;
+
+    const n = this.terrain.normalAt(this.pos.x, this.pos.z, _n);
+    const vn = this.vel.x * n.x + this.vel.y * n.y + this.vel.z * n.z;
+    const impact = {
+      vV: Math.max(0, -vn),
+      vH: Math.hypot(this.vel.x - n.x * vn, this.vel.y - n.y * vn, this.vel.z - n.z * vn),
+      tilt: Math.acos(clamp(_up.set(0, 1, 0).applyQuaternion(this.q).dot(_u.set(n.x, n.y, n.z)), -1, 1)),
+    };
+    impact.quality = classifyTouchdown(this.tol, impact);
+    this.lastImpact = impact;
+    if (impact.quality === 'crash') {
+      this.crash(impact.tilt > this.tol.tilt * 1.5 ? 'tilt' : 'impact', impact);
+      return;
+    }
+    if (impact.quality === 'hard') this.hull = Math.max(0.05, this.hull - 0.3);
+    this.grounded = true;
+    this.vel.set(0, 0, 0);
+    this.w.set(0, 0, 0);
+    this.events.push({ type: 'touchdown', ...impact });
+  }
+
+  crash(reason, impact) {
+    this.crashed = true;
+    this.vel.set(0, 0, 0);
+    this.w.set(0, 0, 0);
+    this.throttle = 0;
+    this.events.push({ type: 'crash', reason, ...impact });
+  }
+}

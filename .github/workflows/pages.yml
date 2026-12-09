@@ -22,10 +22,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+
       - name: Stage site (no build step)
         run: |
           mkdir _site
-          cp -r index.html src vendor _site/
+          cp -r index.html src vendor data _site/
           [ -d assets ] && cp -r assets _site/ || true
           touch _site/.nojekyll
           # stamp the short commit SHA as the version shown on the title screen
