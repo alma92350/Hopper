@@ -21,6 +21,12 @@ ES modules need an HTTP server; `file://` will not work.
 | `mars-02` Dust Run | Mars | Cargo Mule | cargo transport |
 | `ast-01` Rubble Pile | Asteroid | Scout | safe landing, near-zero g |
 | `ast-02` Ore Haul | Asteroid | Cargo Mule | cargo transport |
+| `oce-01` Island Hop | Ocean | Scout | safe landing; water is fatal |
+| `oce-02` Platform Delivery | Ocean | Cargo Mule | cargo to an offshore platform |
+| `ice-01` Slippery Slope | Ice moon | Scout | precision landing; you slide |
+| `ice-02` Geyser Run | Ice moon | Scout | safe landing through erupting geysers |
+| `ven-01` Acid Haze | Venus | Heavy Lifter | safe landing in dense air |
+| `ven-02` Storm Delivery | Venus | Heavy Lifter | cargo through a lightning storm |
 
 Add content by dropping JSON into `data/` and listing mission ids in `data/missions/index.json`.
 

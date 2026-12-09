@@ -1,0 +1,56 @@
+{
+  "id": "ice",
+  "name": "Glacia (ice moon)",
+  "gravity": 1.3,
+  "friction": 0.22,
+  "atmosphere": {
+    "surfaceDensity": 0,
+    "scaleHeight": 1,
+    "wind": 0,
+    "gust": 0,
+    "windDir": 0
+  },
+  "terrain": {
+    "seed": 909,
+    "amplitude": 26,
+    "frequency": 0.0025,
+    "craters": 18,
+    "extent": 1500,
+    "ridge": true
+  },
+  "sky": {
+    "color": "#000000",
+    "stars": true,
+    "spin": 0,
+    "planet": {
+      "color": "#c9a27a",
+      "emissive": "#2a1c10",
+      "radius": 5200,
+      "pos": [
+        9000,
+        5000,
+        -14000
+      ]
+    }
+  },
+  "sun": {
+    "color": "#e8f2ff",
+    "intensity": 3.0,
+    "dir": [
+      -0.7,
+      0.3,
+      0.5
+    ]
+  },
+  "ambient": {
+    "sky": "#8fb0d8",
+    "ground": "#2a3446",
+    "intensity": 0.7
+  },
+  "ground": {
+    "base": "#c9dcea"
+  },
+  "dust": {
+    "color": "#eef6ff"
+  }
+}

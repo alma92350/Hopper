@@ -64,7 +64,7 @@ export class Mission {
         this.message = this.distanceToTarget(flight.pos) <= this.goal.r
           ? '' : 'Touchdown off the pad: hop to the marker';
       } else if (ev.type === 'crash') {
-        this.fail(ev.reason === 'tilt' ? 'The hopper tipped over.' : 'Impact too fast: the hopper was destroyed.');
+        this.fail(ev.reason === 'tilt' ? 'The hopper tipped over.' : ev.reason === 'water' ? 'Splashdown: the hopper sank. Land on a pad, not the sea.' : 'Impact too fast: the hopper was destroyed.');
       } else if (ev.type === 'fuelEmpty') {
         this.message = 'OUT OF FUEL';
       }
@@ -74,7 +74,7 @@ export class Mission {
 
     this.tutorial?.update(flight, this, input, dt);
     this.onPad = flight.grounded && this.distanceToTarget(flight.pos) <= this.goal.r;
-    this.settle = this.onPad ? this.settle + dt : 0;
+    this.settle = this.onPad && flight.hSpeed < 0.3 ? this.settle + dt : 0; // sliding on ice does not count as holding still
 
     if (this.phase === 'pickup') {
       if (this.settle >= SETTLE_TIME) {

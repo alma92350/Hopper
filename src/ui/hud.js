@@ -28,7 +28,7 @@ function drawADI(pitch, roll) {
 export const hud = {
   show(v) { $('hud').hidden = !v; },
 
-  update(flight, mission, camera, V3, sound) {
+  update(flight, mission, camera, V3, sound, extraWarn = '') {
     const f = flight, tol = f.tol, vs = f.vel.y, agl = f.agl, hs = f.hSpeed, tilt = f.tilt * 180 / Math.PI;
     el.alt.textContent = Math.max(0, agl).toFixed(0);
     el.vs.textContent = vs.toFixed(1);
@@ -70,6 +70,8 @@ export const hud = {
     if (f.fuel / f.fuel0 < 0.15 && f.fuel > 0) warn = 'LOW FUEL';
     if (f.fuel <= 0) warn = 'NO FUEL';
     if (!f.grounded && near && down > tol.hard && agl < Math.max(15, down * 3)) warn = 'PULL UP';
+    if (!warn && f.grounded && f.world.friction !== undefined && hs > 0.3) warn = 'SLIDING';
+    if (!warn) warn = extraWarn;
     el.warn.textContent = warn;
     if (warn && sound) sound.beep(warn === 'PULL UP' ? 0.25 : 0.9);
 

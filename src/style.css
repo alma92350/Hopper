@@ -57,3 +57,4 @@ td { padding: 2px 14px; } td:last-child { text-align: right; }
 .choices.wrap { flex-wrap: wrap; max-width: 760px; }
 .mcard { text-align: left; letter-spacing: .05em; padding: 8px 14px; }
 .mcard small { display: block; opacity: .75; font-weight: 400; letter-spacing: 0; }
+#flash { position: fixed; inset: 0; background: #e8f0ff; opacity: 0; pointer-events: none; z-index: 2; }

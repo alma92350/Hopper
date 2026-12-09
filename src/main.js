@@ -6,6 +6,8 @@ import { buildWorld, Dust } from './render/world.js';
 import { Controls } from './input/controls.js';
 import { hud } from './ui/hud.js';
 import { Sound } from './audio/engine.js';
+import { Rain, Lightning, GeyserView } from './render/weather.js';
+import { createGeysers } from './game/geysers.js';
 import * as store from './core/storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,7 +45,17 @@ async function loadMission(def) {
   const terrain = createTerrain(world.terrain, pads);
   const scene = new THREE.Scene();
   const built = buildWorld(scene, world, terrain, pads);
-  ctx = { def, world, hopper, terrain, scene, sky: built.sky, spin: built.spin, dust: new Dust(scene, world.dust.color) };
+  const geysers = def.hazards?.geysers
+    ? createGeysers({ terrain, seed: world.terrain.seed, count: def.hazards.geysers, start: def.start, target: def.target, pads })
+    : null;
+  const wx = world.weather;
+  ctx = {
+    def, world, hopper, terrain, scene, sky: built.sky, spin: built.spin, water: built.water, hemi: built.hemi, baseAmbient: built.baseAmbient,
+    dust: new Dust(scene, world.dust.color),
+    geysers, geyserView: geysers ? new GeyserView(scene, geysers) : null,
+    rain: wx?.type === 'rain' ? new Rain(scene, wx.density) : null,
+    lightning: wx?.lightning ? new Lightning(wx.lightning, world.terrain.seed) : null,
+  };
   return ctx;
 }
 
@@ -53,7 +65,7 @@ const save = store.load();
 let sound = null;
 let difficultyKey = save.settings.difficulty in difficulties ? save.settings.difficulty : 'cadet';
 let flight, mission, selected = save.missions['tut-01'] ? missions.find((m) => m.id !== 'tut-01') : missions[0];
-let lastStep = 0;
+let lastStep = 0, prevGeyser = null;
 let screen = 'menu'; // menu | flying | paused | debrief
 
 function showScreen(name) {
@@ -70,10 +82,12 @@ function startMission() {
   flight = new Flight({ hopper, world, difficulty: diff, terrain });
   const s = def.start, t = def.pickup || def.target;
   flight.reset(s.x, s.z, Math.atan2(-(t.x - s.x), -(t.z - s.z)));
+  flight.extraAccel = ctx.geysers ? (p, tt) => ctx.geysers.accelAt(p.x, p.y, p.z, tt) : null;
+  prevGeyser = null;
   if (def.fuelScale) flight.fuel = flight.fuel0 = flight.fuel * def.fuelScale;
   lastStep = 0;
   mission = new Mission(def, diff, hopper);
-  window.__hopper = { flight, mission, terrain }; // handy for tests and tinkering
+  window.__hopper = { flight, mission, terrain, geysers: ctx.geysers }; // handy for tests and tinkering
   showScreen('flying');
 }
 
@@ -153,7 +167,7 @@ function debrief() {
 const STEP = 1 / 120;
 let last = performance.now(), acc = 0, shake = 0;
 const camQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.3);
-const up = new THREE.Vector3();
+const up = new THREE.Vector3(), ZERO = new THREE.Vector3();
 
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
@@ -183,14 +197,34 @@ function frame(now) {
     camera.position.copy(flight.pos).addScaledVector(up, 0.9);
     camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
     camera.quaternion.copy(camQ.copy(flight.q).multiply(tiltQ));
-    hud.update(flight, mission, camera, THREE.Vector3, screen === 'flying' ? sound : null);
+    let extra = '';
+    const tm = ctx.terrain;
+    if (tm.seaLevel !== null && !flight.grounded && flight.agl < 40 && tm.heightAt(flight.pos.x, flight.pos.z) < tm.seaLevel) extra = 'NO LANDING: WATER';
+    if (ctx.geysers && screen === 'flying') {
+      const al = ctx.geysers.nearestAlert(flight.pos.x, flight.pos.z, flight.time);
+      if (al && !extra) extra = al.state === 'active' ? 'GEYSER ERUPTING' : 'GEYSER WARNING';
+      if (al?.state === 'active' && prevGeyser !== 'active') sound?.hiss();
+      prevGeyser = al?.state ?? null;
+    }
+    hud.update(flight, mission, camera, THREE.Vector3, screen === 'flying' ? sound : null, extra);
   } else if (ctx) {
     const { terrain, def } = ctx; // menu backdrop
     camera.position.set(def.start.x - 60, terrain.heightAt(def.start.x - 60, def.start.z + 80) + 25, def.start.z + 80);
     camera.lookAt(def.target.x, 40, def.target.z);
   }
   if (ctx) {
-    ctx.sky.rotation.y = (flight && screen !== 'menu' ? flight.time : now / 1000) * ctx.spin;
+    const live = flight && screen !== 'menu';
+    const tNow = live ? flight.time : now / 1000;
+    ctx.sky.rotation.y = tNow * ctx.spin;
+    if (ctx.water) ctx.water.material.uniforms.time.value = tNow;
+    ctx.geyserView?.update(tNow);
+    if (ctx.rain) ctx.rain.update(dt, camera.position, live ? flight.vel : ZERO, live ? flight.windX : 4, live ? flight.windZ : 4);
+    if (ctx.lightning && screen !== 'paused') {
+      const l = ctx.lightning.update(dt);
+      $('flash').style.opacity = (l.flash * 0.35).toFixed(2);
+      ctx.hemi.intensity = ctx.baseAmbient * (1 + l.flash * 4);
+      if (l.thunder && live) sound?.thunder();
+    }
     renderer.render(ctx.scene, camera);
   }
 }

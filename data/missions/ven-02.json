@@ -1,0 +1,37 @@
+{
+  "id": "ven-02",
+  "world": "venus",
+  "hopper": "heavy-lifter",
+  "type": "cargo_transport",
+  "title": "Storm Delivery",
+  "briefing": "Pick up 1200 kg of sealed equipment at the blue pad and carry it 750 m through a lightning storm. The flashes are harmless, but the thunder will make you jump.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 28
+  },
+  "target": {
+    "x": -300,
+    "z": -350,
+    "r": 26
+  },
+  "par": {
+    "time": 360
+  },
+  "medals": {
+    "bronze": 1200,
+    "silver": 1800,
+    "gold": 2400
+  },
+  "pickup": {
+    "x": 350,
+    "z": 250,
+    "r": 26
+  },
+  "cargo": {
+    "mass": 1200
+  },
+  "scoring": {
+    "cargo": 300
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ice-01",
+  "world": "ice",
+  "hopper": "scout",
+  "type": "precision_landing",
+  "title": "Slippery Slope",
+  "briefing": "Land on the small pad 530 m away. Ice has almost no friction: if you touch down with any sideways speed you will slide, and you are only done when you are still on the pad for two seconds. Kill your drift before you land.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": -420,
+    "z": 330,
+    "r": 14
+  },
+  "par": {
+    "time": 200
+  },
+  "medals": {
+    "bronze": 1100,
+    "silver": 1700,
+    "gold": 2300
+  },
+  "scoring": {
+    "accuracy": true
+  }
+}

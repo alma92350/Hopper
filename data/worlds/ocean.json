@@ -1,0 +1,62 @@
+{
+  "id": "ocean",
+  "name": "Thalassa (ocean world)",
+  "gravity": 3.0,
+  "atmosphere": {
+    "surfaceDensity": 0.6,
+    "scaleHeight": 8000,
+    "wind": 9,
+    "gust": 0.5,
+    "windDir": 2.2
+  },
+  "terrain": {
+    "seed": 2024,
+    "amplitude": 48,
+    "frequency": 0.0021,
+    "craters": 0,
+    "extent": 1500,
+    "offset": -12,
+    "seaLevel": 0
+  },
+  "sky": {
+    "color": "#bcd0dc",
+    "top": "#3f6a8f",
+    "horizon": "#bcd0dc",
+    "stars": false,
+    "fog": [
+      250,
+      3500
+    ]
+  },
+  "sun": {
+    "color": "#fff3e0",
+    "intensity": 2.4,
+    "dir": [
+      0.4,
+      0.6,
+      -0.5
+    ]
+  },
+  "ambient": {
+    "sky": "#bcd6ea",
+    "ground": "#2a3a40",
+    "intensity": 1.0
+  },
+  "ground": {
+    "base": "#6c7f5a",
+    "shore": "#c9b98a",
+    "seabed": "#1f3a4a"
+  },
+  "water": {
+    "deep": "#0c3a56",
+    "shallow": "#2a7a96"
+  },
+  "dust": {
+    "color": "#c9d6dc"
+  },
+  "weather": {
+    "type": "rain",
+    "density": 0.6,
+    "lightning": 40
+  }
+}

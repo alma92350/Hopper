@@ -14,7 +14,11 @@ export function createTerrain(cfg, pads = []) {
     craters.push({ x, z, r, depth: r * 0.16 });
   }
   const base = (x, z) => {
-    let h = cfg.amplitude * fbm(noise, x * cfg.frequency, z * cfg.frequency, 5);
+    let h = cfg.ridge
+      // icy "lineae": sharp ridge lines on gentle plains
+      ? cfg.amplitude * 0.6 * (1 - 2.4 * Math.abs(fbm(noise, x * cfg.frequency, z * cfg.frequency, 4))) + 2.5 * fbm(noise, x * 0.02, z * 0.02, 2)
+      : cfg.amplitude * fbm(noise, x * cfg.frequency, z * cfg.frequency, 5);
+    h += cfg.offset || 0;
     for (const c of craters) {
       const d = Math.hypot(x - c.x, z - c.z);
       if (d > c.r * 1.6) continue;
@@ -24,11 +28,13 @@ export function createTerrain(cfg, pads = []) {
     }
     return h;
   };
-  const padH = pads.map(p => base(p.x, p.z));
+  // A pad may force its own height (`y`); a `platform` pad has hard edges (a pylon standing in the sea).
+  const padH = pads.map(p => p.y ?? base(p.x, p.z));
   const heightAt = (x, z) => {
     let h = base(x, z);
     for (let i = 0; i < pads.length; i++) {
       const p = pads[i], d = Math.hypot(x - p.x, z - p.z);
+      if (p.platform) { if (d <= p.r) return padH[i]; continue; }
       if (d < p.r * 2.6) h = padH[i] + (h - padH[i]) * smooth(p.r * 1.05, p.r * 2.6, d);
     }
     return h;
@@ -41,5 +47,8 @@ export function createTerrain(cfg, pads = []) {
     out.x = -dx / l; out.y = 2 * e / l; out.z = -dz / l;
     return out;
   };
-  return { heightAt, normalAt, craters, extent: cfg.extent, padHeights: padH };
+  const seaLevel = cfg.seaLevel ?? null;
+  // Height of whatever you would touch: land or the sea surface.
+  const surfaceAt = (x, z) => (seaLevel === null ? heightAt(x, z) : Math.max(heightAt(x, z), seaLevel));
+  return { heightAt, surfaceAt, normalAt, craters, extent: cfg.extent, padHeights: padH, seaLevel };
 }

@@ -14,7 +14,8 @@ export function buildWorld(scene, world, terrain, pads) {
       const h = terrain.heightAt(p.getX(i), p.getZ(i));
       p.setY(i, h + y);
       const shade = 0.78 + 0.22 * Math.sin(p.getX(i) * 0.37) * Math.cos(p.getZ(i) * 0.41) + (rnd() - 0.5) * 0.18;
-      c.copy(base).multiplyScalar(Math.min(1.25, Math.max(0.5, shade + h * 0.004)));
+      if (terrain.seaLevel !== null && h < terrain.seaLevel + 3.5) c.set(h < terrain.seaLevel - 0.5 ? world.ground.seabed : world.ground.shore).multiplyScalar(0.8 + 0.2 * shade);
+      else c.copy(base).multiplyScalar(Math.min(1.25, Math.max(0.5, shade + h * 0.004)));
       col.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -41,6 +42,37 @@ export function buildWorld(scene, world, terrain, pads) {
   }
   scene.add(rocks);
 
+  // Water: one big plane, waves are done in the fragment shader (no vertex cost)
+  let water = null;
+  if (terrain.seaLevel !== null) {
+    water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+      uniforms: {
+        time: { value: 0 }, deep: { value: new THREE.Color(world.water.deep) }, shallow: { value: new THREE.Color(world.water.shallow) },
+        sky: { value: new THREE.Color(world.sky.horizon) }, sunDir: { value: new THREE.Vector3(...world.sun.dir).normalize() },
+        fogColor: { value: new THREE.Color(world.sky.horizon) }, fogRange: { value: new THREE.Vector2(...(world.sky.fog || [1e5, 2e5])) },
+      },
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `
+        uniform float time; uniform vec3 deep, shallow, sky, sunDir, fogColor; uniform vec2 fogRange; varying vec3 vW;
+        void main(){
+          vec2 p = vW.xz; float t = time;
+          float dx = cos(p.x*0.045 + t*0.9)*0.5 + cos(p.x*0.11 + p.y*0.07 - t*1.3)*0.3 + cos(p.x*0.3 + p.y*0.2 + t*2.1)*0.12;
+          float dz = cos(p.y*0.05 - t*0.8)*0.5 + cos(p.y*0.12 - p.x*0.05 + t*1.1)*0.3 + cos(p.y*0.27 + p.x*0.31 - t*1.9)*0.12;
+          vec3 n = normalize(vec3(-dx*0.18, 1.0, -dz*0.18));
+          vec3 v = normalize(cameraPosition - vW);
+          float f = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+          vec3 col = mix(mix(deep, shallow, 0.25 + 0.25*dx), sky, clamp(f*0.85, 0.0, 1.0));
+          col += vec3(1.0, 0.95, 0.85) * pow(max(dot(reflect(-sunDir, n), v), 0.0), 90.0) * 0.9;
+          float d = length(cameraPosition - vW);
+          col = mix(col, fogColor, smoothstep(fogRange.x, fogRange.y, d));
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    }));
+    water.position.y = terrain.seaLevel;
+    scene.add(water);
+  }
+
   // Pads
   const padObjs = [];
   pads.forEach((p, i) => {
@@ -57,6 +89,12 @@ export function buildWorld(scene, world, terrain, pads) {
     const cross = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.08, p.r * 0.16, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ringCol }));
     cross.position.y = 0.27;
     g.add(disc, ring, cross);
+    if (p.platform) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.12, p.r * 0.2, 70, 12), new THREE.MeshLambertMaterial({ color: 0x55595f }));
+      leg.position.y = -35; g.add(leg);
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 1.05, p.r * 1.05, 0.8, 48), new THREE.MeshLambertMaterial({ color: 0x4a4e54 }));
+      deck.position.y = -0.4; g.add(deck);
+    }
     if (target) {
       const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 60, 8), new THREE.MeshBasicMaterial({ color: ringCol }));
       beacon.position.y = 30;
@@ -110,8 +148,9 @@ export function buildWorld(scene, world, terrain, pads) {
   const sun = new THREE.DirectionalLight(world.sun.color, world.sun.intensity);
   sun.position.set(...world.sun.dir).multiplyScalar(1000);
   const amb = world.ambient;
-  scene.add(sun, new THREE.HemisphereLight(new THREE.Color(amb.sky), new THREE.Color(amb.ground), amb.intensity));
-  return { padObjs, sky, spin: world.sky.spin || 0 };
+  const hemi = new THREE.HemisphereLight(new THREE.Color(amb.sky), new THREE.Color(amb.ground), amb.intensity);
+  scene.add(sun, hemi);
+  return { padObjs, sky, spin: world.sky.spin || 0, water, hemi, baseAmbient: amb.intensity };
 }
 
 // Ballistic dust kicked up by the engine plume (airless: no drag, just gravity).

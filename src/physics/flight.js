@@ -40,7 +40,8 @@ export class Flight {
   // Place the hopper on the ground at (x, z) facing `heading` (rad about +Y).
   reset(x, z, heading, airborneAgl = 0) {
     const h = this.hopper;
-    this.pos.set(x, this.terrain.heightAt(x, z) + h.legHeight + airborneAgl, z);
+    const surface = this.terrain.surfaceAt ? this.terrain.surfaceAt(x, z) : this.terrain.heightAt(x, z);
+    this.pos.set(x, surface + h.legHeight + airborneAgl, z);
     this.vel.set(0, 0, 0);
     this.q.setFromAxisAngle(WORLD_UP, heading);
     this.w.set(0, 0, 0);
@@ -52,6 +53,7 @@ export class Flight {
     this.hull = 1;
     this.assist = this.difficulty.assist;
     this.fuelOutSent = false;
+    this.extraAccel = this.extraAccel || null; // optional (pos, t) => vertical accel, e.g. geysers
     this.payload = 0; // kg of cargo on board
     this.time = 0;
     this.windX = 0; this.windZ = 0;
@@ -61,7 +63,7 @@ export class Flight {
 
   get mass() { return this.hopper.dryMass + this.fuel + this.payload; }
   get gravity() { return this.world.gravity; }
-  get ground() { return this.terrain.heightAt(this.pos.x, this.pos.z); }
+  get ground() { return this.terrain.surfaceAt ? this.terrain.surfaceAt(this.pos.x, this.pos.z) : this.terrain.heightAt(this.pos.x, this.pos.z); }
   get agl() { return this.pos.y - this.hopper.legHeight - this.ground; }
   get hSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
   get tilt() { return Math.acos(clamp(_up.set(0, 1, 0).applyQuaternion(this.q).y, -1, 1)); }
@@ -109,7 +111,8 @@ export class Flight {
       if ((thrust / mass) * _up.y > g * 1.02) {
         this.grounded = false;
       } else {
-        this.vel.set(0, 0, 0);
+        if (this.world.friction === undefined) this.vel.set(0, 0, 0);
+        else this.slide(dt);
         this.w.set(0, clamp(input.yaw, -1, 1) * 0.5, 0);
         this.rotate(dt);
         if (this.tilt > this.tol.tilt * 1.6) this.crash('tilt', { vV: 0, vH: 0, tilt: this.tilt });
@@ -128,10 +131,22 @@ export class Flight {
       const s = (-0.5 * rho * h.cd * h.area * Math.hypot(rx, ry, rz)) / mass;
       ax += s * rx; ay += s * ry; az += s * rz;
     }
+    if (this.extraAccel) ay += this.extraAccel(this.pos, this.time);
     this.vel.x += ax * dt; this.vel.y += ay * dt; this.vel.z += az * dt;
     this.pos.addScaledVector(this.vel, dt);
 
     this.collide();
+  }
+
+  // Resting on a low-friction surface (ice): slide downhill, bleed speed off slowly.
+  slide(dt) {
+    const n = this.terrain.normalAt(this.pos.x, this.pos.z, _n), g = this.gravity;
+    this.vel.x += g * n.y * n.x * dt;
+    this.vel.z += g * n.y * n.z * dt;
+    const k = Math.exp(-this.world.friction * dt);
+    this.vel.x *= k; this.vel.z *= k; this.vel.y = 0;
+    this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt;
+    this.pos.y = this.ground + this.hopper.legHeight;
   }
 
   updateAttitude(dt, input) {
@@ -168,13 +183,16 @@ export class Flight {
 
   collide() {
     const h = this.hopper, s = h.legSpan;
-    let worst = 0;
+    const sea = this.terrain.seaLevel ?? -Infinity;
+    let worst = 0, water = false;
     for (let i = 0; i < 4; i++) {
       _foot.set(i & 1 ? s : -s, -h.legHeight, i & 2 ? s : -s).applyQuaternion(this.q).add(this.pos);
-      worst = Math.max(worst, this.terrain.heightAt(_foot.x, _foot.z) - _foot.y);
+      const land = this.terrain.heightAt(_foot.x, _foot.z), pen = Math.max(land, sea) - _foot.y;
+      if (pen > worst) { worst = pen; water = land < sea; }
     }
     if (worst <= 0) return;
     this.pos.y += worst;
+    if (water) { this.crash('water', { vV: Math.max(0, -this.vel.y), vH: this.hSpeed, tilt: this.tilt }); return; }
 
     const n = this.terrain.normalAt(this.pos.x, this.pos.z, _n);
     const vn = this.vel.x * n.x + this.vel.y * n.y + this.vel.z * n.z;
@@ -191,7 +209,8 @@ export class Flight {
     }
     if (impact.quality === 'hard') this.hull = Math.max(0.05, this.hull - 0.3);
     this.grounded = true;
-    this.vel.set(0, 0, 0);
+    const keep = this.world.friction !== undefined; // on ice the horizontal speed carries on as a slide
+    this.vel.set(keep ? this.vel.x : 0, 0, keep ? this.vel.z : 0);
     this.w.set(0, 0, 0);
     this.events.push({ type: 'touchdown', ...impact });
   }

@@ -60,8 +60,8 @@ export class Sound {
     o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
   }
 
-  burst(dur, freq, vol) {
-    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+  burst(dur, freq, vol, when = 0) {
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + when;
     s.buffer = this.noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(g).connect(this.master); s.start(t); s.stop(t + dur + 0.1);
@@ -78,5 +78,7 @@ export class Sound {
   crash() { this.burst(1.4, 2500, 1); this.tone(45, 1, 'sawtooth', 0.4); }
   success() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.5, 'triangle', 0.18, i * 0.14)); }
   fail() { [330, 247, 185].forEach((f, i) => this.tone(f, 0.5, 'sawtooth', 0.12, i * 0.2)); }
+  thunder() { this.burst(2.6, 420, 0.8); this.tone(36, 2.2, 'sawtooth', 0.22); }
+  hiss() { this.burst(1.4, 7000, 0.22); }
   click() { this.tone(800, 0.05, 'square', 0.06); }
 }
