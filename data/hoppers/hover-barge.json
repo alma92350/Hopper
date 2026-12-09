@@ -1,0 +1,25 @@
+{
+  "id": "hover-barge",
+  "name": "Hover Barge",
+  "price": 3000,
+  "description": "A gas-bag barge: its envelope supports most of its own weight in thick air. Efficient hovering, stately handling, carries 800 kg.",
+  "dryMass": 2800,
+  "fuelCapacity": 350,
+  "maxThrust": 14000,
+  "isp": 220,
+  "throttleRate": 0.4,
+  "rcsTorque": 4500,
+  "inertia": 4200,
+  "cd": 1.4,
+  "area": 14,
+  "legHeight": 2.0,
+  "legSpan": 3.0,
+  "cargoCapacity": 800,
+  "buoyancy": 0.85,
+  "landing": {
+    "soft": 2.5,
+    "hard": 5.0,
+    "horizontal": 1.6,
+    "tilt": 12
+  }
+}

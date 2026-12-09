@@ -33,5 +33,9 @@
   },
   "scoring": {
     "cargo": 300
+  },
+  "unlock": {
+    "mission": "ven-01",
+    "medal": "bronze"
   }
 }

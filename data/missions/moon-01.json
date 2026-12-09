@@ -4,9 +4,23 @@
   "hopper": "scout",
   "type": "safe_landing",
   "title": "First Hop",
-  "briefing": "Lift off from Base Alpha and hop 860 m to the Tranquil Pad. Touch down gently inside the green ring and hold still for two seconds. Gravity is only 1.62 m/s² and there is no air: every burn counts.",
-  "start": { "x": 0, "z": 0, "r": 26 },
-  "target": { "x": 700, "z": -500, "r": 24 },
-  "par": { "time": 150 },
-  "medals": { "bronze": 1000, "silver": 1600, "gold": 2100 }
+  "briefing": "Lift off from Base Alpha and hop 860 m to the Tranquil Pad. Touch down gently inside the green ring and hold still for two seconds. Gravity is only 1.62 m/s\u00b2 and there is no air: every burn counts.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": 700,
+    "z": -500,
+    "r": 24
+  },
+  "par": {
+    "time": 150
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  }
 }

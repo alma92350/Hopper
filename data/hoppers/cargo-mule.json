@@ -14,5 +14,11 @@
   "legHeight": 1.6,
   "legSpan": 2.2,
   "cargoCapacity": 600,
-  "landing": { "soft": 2.6, "hard": 5.0, "horizontal": 1.5, "tilt": 12 }
+  "landing": {
+    "soft": 2.6,
+    "hard": 5.0,
+    "horizontal": 1.5,
+    "tilt": 12
+  },
+  "price": 1500
 }

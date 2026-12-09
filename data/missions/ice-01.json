@@ -25,5 +25,9 @@
   },
   "scoring": {
     "accuracy": true
+  },
+  "unlock": {
+    "mission": "ast-01",
+    "medal": "bronze"
   }
 }

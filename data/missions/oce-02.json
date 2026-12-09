@@ -37,5 +37,9 @@
   },
   "scoring": {
     "cargo": 300
+  },
+  "unlock": {
+    "mission": "oce-01",
+    "medal": "bronze"
   }
 }

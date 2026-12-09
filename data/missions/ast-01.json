@@ -22,5 +22,9 @@
     "bronze": 1000,
     "silver": 1600,
     "gold": 2100
+  },
+  "unlock": {
+    "mission": "moon-01",
+    "medal": "bronze"
   }
 }

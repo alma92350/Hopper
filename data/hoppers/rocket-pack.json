@@ -1,0 +1,23 @@
+{
+  "id": "rocket-pack",
+  "name": "Rocket Pack",
+  "price": 2000,
+  "description": "A jetpack with a seat. Razor-sharp handling, tiny tank, fragile legs. Expert fun.",
+  "dryMass": 350,
+  "fuelCapacity": 45,
+  "maxThrust": 4500,
+  "isp": 230,
+  "throttleRate": 1.4,
+  "rcsTorque": 900,
+  "inertia": 120,
+  "cd": 0.9,
+  "area": 1.6,
+  "legHeight": 1.1,
+  "legSpan": 0.9,
+  "landing": {
+    "soft": 1.2,
+    "hard": 2.4,
+    "horizontal": 1.0,
+    "tilt": 9
+  }
+}

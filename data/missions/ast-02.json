@@ -33,5 +33,9 @@
     "bronze": 1200,
     "silver": 1800,
     "gold": 2400
+  },
+  "unlock": {
+    "mission": "ast-01",
+    "medal": "bronze"
   }
 }

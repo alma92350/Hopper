@@ -30,6 +30,13 @@ ES modules need an HTTP server; `file://` will not work.
 
 Add content by dropping JSON into `data/` and listing mission ids in `data/missions/index.json`.
 
+## Progression
+
+Missions unlock in a chain (bronze medal or better opens the next ones). Credits earned from scores buy
+hoppers and upgrades in the Hangar. Every mission comes with a free loaner hopper; hoppers you own can fly
+any mission they are physically able to. Difficulty tiers: Cadet, Pilot, Veteran, Ace. Random events
+(gusts, engine faults, radio chatter, meteors, the odd UFO) are seeded and always telegraphed.
+
 ## Controls
 
 Space/Shift throttle up/down, Z full, X cut, W/S pitch, A/D roll, Q/E yaw, F cycle flight assist, R restart, M mute, Esc pause.

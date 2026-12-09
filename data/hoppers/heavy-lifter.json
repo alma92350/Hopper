@@ -4,7 +4,7 @@
   "description": "Twin-engine brute built for dense, high-gravity worlds. Carries up to 1500 kg.",
   "dryMass": 2400,
   "fuelCapacity": 500,
-  "maxThrust": 30000,
+  "maxThrust": 36000,
   "isp": 255,
   "throttleRate": 0.35,
   "rcsTorque": 5500,
@@ -19,5 +19,6 @@
     "hard": 5.5,
     "horizontal": 1.8,
     "tilt": 12
-  }
+  },
+  "price": 3500
 }

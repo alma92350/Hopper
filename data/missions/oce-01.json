@@ -24,5 +24,9 @@
     "bronze": 1000,
     "silver": 1600,
     "gold": 2100
+  },
+  "unlock": {
+    "mission": "mars-01",
+    "medal": "bronze"
   }
 }

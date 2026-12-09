@@ -25,5 +25,9 @@
   },
   "hazards": {
     "geysers": 7
+  },
+  "unlock": {
+    "mission": "ice-01",
+    "medal": "bronze"
   }
 }

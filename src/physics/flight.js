@@ -56,7 +56,9 @@ export class Flight {
     this.extraAccel = this.extraAccel || null; // optional (pos, t) => vertical accel, e.g. geysers
     this.payload = 0; // kg of cargo on board
     this.time = 0;
-    this.windX = 0; this.windZ = 0;
+    this.windX = 0; this.windZ = 0; this.windY = 0;
+    this.engineFactor = 1; // < 1 during an engine fault
+    this.windMul = 1;      // > 1 during a gust front
     this.events.length = 0;
     this.lastImpact = null;
   }
@@ -79,11 +81,12 @@ export class Flight {
   // Mean wind plus deterministic gusts (two summed sines), scaled by difficulty.
   updateWind() {
     const a = this.world.atmosphere, k = this.difficulty.wind;
-    if (!a.wind || !k) { this.windX = this.windZ = 0; return; }
+    if (!a.wind || !k) { this.windX = this.windZ = this.windY = 0; return; }
     const t = this.time;
-    const s = a.wind * k * (1 + (a.gust || 0) * (0.6 * Math.sin(t * 0.37) + 0.4 * Math.sin(t * 1.3 + 2)));
+    const s = a.wind * k * this.windMul * (1 + (a.gust || 0) * (0.6 * Math.sin(t * 0.37) + 0.4 * Math.sin(t * 1.3 + 2)));
     this.windX = Math.cos(a.windDir || 0) * s;
     this.windZ = Math.sin(a.windDir || 0) * s;
+    this.windY = (a.updraft || 0) * k * Math.sin(t * 0.21 + 1) * this.windMul;
   }
 
   step(dt, input) {
@@ -100,7 +103,7 @@ export class Flight {
       this.throttle = 0;
       if (!this.fuelOutSent) { this.fuelOutSent = true; this.events.push({ type: 'fuelEmpty' }); }
     }
-    const thrust = this.thrustMax * this.throttle;
+    const thrust = this.thrustMax * this.throttle * this.engineFactor;
     this.fuel = Math.max(0, this.fuel - (thrust / (h.isp * G0)) * dt);
     const mass = this.mass;
 
@@ -127,9 +130,14 @@ export class Flight {
     let ax = (_up.x * thrust) / mass, ay = (_up.y * thrust) / mass - g, az = (_up.z * thrust) / mass;
     const rho = this.density();
     if (rho > 0) {
-      const rx = this.vel.x - this.windX, ry = this.vel.y, rz = this.vel.z - this.windZ;
+      const rx = this.vel.x - this.windX, ry = this.vel.y - this.windY, rz = this.vel.z - this.windZ;
       const s = (-0.5 * rho * h.cd * h.area * Math.hypot(rx, ry, rz)) / mass;
       ax += s * rx; ay += s * ry; az += s * rz;
+    }
+    if (h.buoyancy && this.world.atmosphere.surfaceDensity > 0) {
+      // envelope lift scales with air density, capped so the hull can never float away
+      const lift = Math.min(h.buoyancy * (rho / this.world.atmosphere.surfaceDensity), 0.9) * h.dryMass * g;
+      ay += lift / mass;
     }
     if (this.extraAccel) ay += this.extraAccel(this.pos, this.time);
     this.vel.x += ax * dt; this.vel.y += ay * dt; this.vel.z += az * dt;
