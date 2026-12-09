@@ -149,3 +149,23 @@ test('daily challenge is deterministic per UTC date and tracks the best score', 
   D.recordDaily(s, '2026-03-06', 100, 'bronze'); assert.deepEqual(Object.keys(s.daily), ['2026-03-06']);
   assert.equal(D.dailyPick(missions, fresh(), day).def.type !== 'tutorial', true);
 });
+
+test('generated missions are deterministic, in bounds and flyable by their loaner on every difficulty', async () => {
+  const { generateMission } = await import('../src/game/generator.js');
+  const worlds = ['moon', 'mars', 'asteroid', 'ocean', 'ice', 'venus', 'gas'].map(world);
+  const types = new Set(); let n = 0;
+  for (const w of worlds) for (let seed = 1; seed <= 40; seed++) for (const tier of [0, 1, 2]) {
+    const g = generateMission({ world: w, seed, hoppers, difficulties: diffs, tier });
+    assert.deepEqual(g, generateMission({ world: w, seed, hoppers, difficulties: diffs, tier }), 'deterministic');
+    types.add(g.type); n++;
+    const h = hoppers.find((x) => x.id === g.hopper);
+    for (const d of Object.values(diffs)) assert.equal(P.flightProblem(h, g, w, d), null, `${g.id} ${d.name}`);
+    for (const p of [g.start, g.pickup, g.target].filter(Boolean)) assert.ok(Math.hypot(p.x, p.z) < 800 && p.r >= 12, `${g.id} pad in range`);
+    assert.ok(g.par.time > 60 && g.par.time < 600, `${g.id} par ${g.par.time}`);
+    const pads = [g.start, g.pickup, g.target].filter(Boolean);
+    for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) assert.ok(Math.hypot(pads[i].x - pads[j].x, pads[i].z - pads[j].z) > pads[i].r + pads[j].r + 60, `${g.id} pads apart`);
+    assert.ok(g.title && g.briefing && g.i18n.fr.title);
+  }
+  assert.equal(types.size, 3, 'all mission types appear');
+  assert.ok(n > 800);
+});

@@ -174,3 +174,26 @@ test('gas giant: no ground, platforms only, crush depth, density by altitude', (
   assert.equal(f.crashed, true);
   assert.ok(f.events.some((e) => e.type === 'crash' && e.reason === 'crush'));
 });
+
+test('generated missions: pads are on land or platforms, and a descent onto the target wins', async () => {
+  const { generateMission } = await import('../src/game/generator.js');
+  const hoppers = J('../data/hoppers/index.json').map((id) => J(`../data/hoppers/${id}.json`));
+  let n = 0;
+  for (const wid of J('../data/worlds/index.json')) {
+    const w = J(`../data/worlds/${wid}.json`);
+    for (let seed = 1; seed <= 12; seed++) {
+      const d = generateMission({ world: w, seed, hoppers, difficulties: diffs, tier: seed % 3 });
+      const { flight, mission: m, terrain } = setup(d, diffs.cadet);
+      for (const p of padsOf(d)) {
+        const h = terrain.heightAt(p.x, p.z);
+        assert.ok(terrain.gas ? terrain.platformAt(p.x, p.z) !== null : terrain.seaLevel === null || h > terrain.seaLevel + 1, `${d.id} pad placement`);
+      }
+      flight.reset(d.target.x, d.target.z, 0, 25);
+      if (d.cargo) { m.phase = 'deliver'; flight.payload = d.cargo.mass; }
+      descend(flight, m);
+      assert.equal(m.state, 'success', `${d.id} (${d.type}): ${m.failReason}`);
+      n++;
+    }
+  }
+  assert.equal(n, 84);
+});

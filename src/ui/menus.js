@@ -1,4 +1,5 @@
 import { dailyPick } from '../game/daily.js';
+import { generateMission, randomSeed } from '../game/generator.js';
 import * as P from '../game/progression.js';
 import { loc } from '../core/i18n.js';
 
@@ -50,6 +51,22 @@ export function createMenus(app) {
       b.onclick = () => { selected = daily.def; hopperPick = null; toTop(); app.dailyActive = daily; app.sound()?.click(); renderMissions(); };
       list.append(b);
     }
+    // procedural contracts: pick a world (or any) and get a fresh, flyable mission
+    const unlockedWorlds = [...new Set(app.missions.filter((m) => P.isUnlocked(m, app.save)).map((m) => m.world))];
+    const gen = el('div', 'gen');
+    gen.append(el('div', 'group-label', `🎲 ${app.t('menu.random')}`));
+    const grow = el('div', 'choices wrap');
+    for (const w of ['any', ...unlockedWorlds]) {
+      const b = el('button', 'ghost chip' + (selected.generated && (w === 'any' ? app.genAny : app.genAny === false && selected.world === w) ? ' sel' : ''), w === 'any' ? app.t('menu.any') : (WORLD_LABEL[w] || w).toUpperCase());
+      b.onclick = () => {
+        const wid = w === 'any' ? unlockedWorlds[Math.floor(Math.random() * unlockedWorlds.length)] : w;
+        const diffIdx = Object.keys(app.difficulties).indexOf(app.save.settings.difficulty);
+        selected = generateMission({ world: app.worlds[wid], seed: randomSeed(), hoppers: app.hopperList, difficulties: app.difficulties, tier: Math.max(0, Math.min(2, diffIdx - 1)) });
+        app.genAny = w === 'any'; hopperPick = null; app.dailyActive = null; app.sound()?.click(); toTop(); renderMissions();
+      };
+      grow.append(b);
+    }
+    gen.append(grow); list.append(gen);
     const groups = new Map();
     for (const m of app.missions) (groups.get(m.world) || groups.set(m.world, []).get(m.world)).push(m);
     for (const [w, ms] of groups) {
@@ -85,7 +102,7 @@ export function createMenus(app) {
       const b = el('button', 'ghost' + (h.id === chosen ? ' sel' : ''), `${h.name.toUpperCase()}<small>${problem ? problem : owned ? 'owned' : 'loaner'}</small>`);
       b.classList.add('mcard');
       if (problem) b.classList.add('locked');
-      b.onclick = () => { if (problem) return; hopperPick = h.id; app.save.hopper[def.id] = h.id; app.persist(); app.sound()?.click(); renderMissions(); };
+      b.onclick = () => { if (problem) return; hopperPick = h.id; if (!def.generated) { app.save.hopper[def.id] = h.id; app.persist(); } app.sound()?.click(); renderMissions(); };
       hp.append(b);
       if (h.id === chosen && !problem) okChosen = true;
     }

@@ -145,3 +145,5 @@ body.touch #tgt { right: 110px; }
   #tab-missions .card h2 { font-size: 1.1rem; margin-bottom: 2px; }
   #launch { position: sticky; bottom: 0; box-shadow: 0 0 0 6px rgba(4, 12, 9, .96); }
 }
+
+.gen { width: 100%; } .gen .choices { margin: 2px 0 6px; } .chip { padding: 6px 10px; font-size: .75rem; letter-spacing: .08em; margin: 3px; }

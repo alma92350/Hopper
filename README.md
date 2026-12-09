@@ -39,6 +39,10 @@ hoppers and upgrades in the Hangar. Every mission comes with a free loaner hoppe
 any mission they are physically able to. Difficulty tiers: Cadet, Pilot, Veteran, Ace. Random events
 (gusts, engine faults, radio chatter, meteors, the odd UFO) are seeded and always telegraphed.
 
+### Random contracts
+
+The **Random Contract** chips at the top of the mission list generate a fresh mission for a chosen world (or any unlocked one): safe landing, precision landing or cargo run, with pads, distance, par time and a loaner hopper picked from a random seed (`src/game/generator.js`). Difficulty tier follows the difficulty you have selected. Generated contracts are not saved and pay half credits. Tests check that every generated mission is deterministic, in bounds, flyable by its loaner on all difficulties and winnable.
+
 ### Daily challenge
 
 The top card of the mission list is the **Daily Challenge**: one unlocked mission picked by UTC date, with the same wind and event seed for everybody that day. Your best score of the day is kept in the save.

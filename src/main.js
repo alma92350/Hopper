@@ -159,7 +159,7 @@ const relaunch = () => { gesture(); startMission(ctx.def, hopperUsed.id, diffKey
 
 // ---- menus ----
 const menuApp = {
-  save, persist, missions, missionById, hopperList, difficulties, t, sound: () => sound,
+  save, persist, missions, missionById, hopperList, worlds: worldById, difficulties, t, sound: () => sound,
   initial: save.missions['tut-01'] ? missions.find((m) => m.id !== 'tut-01') : missions[0],
   load: loadMission,
   launch: ({ def, hopperId, diffKey: key, daily }) => { gesture(); sound.click(); startMission(def, hopperId, key, daily?.seed, daily); },
@@ -196,8 +196,9 @@ function debrief() {
       ['Fuel bonus', r.parts.fuel], ['Time bonus', r.parts.time], ['Perfect bonus', r.parts.perfect],
       ...(r.parts.accuracy ? [['Accuracy bonus', r.parts.accuracy]] : []), ...(r.parts.cargo ? [['Cargo bonus', r.parts.cargo]] : []),
       [`Difficulty ×${r.multiplier}`, ''], ['SCORE', r.score]);
-    const { rec, previousMedal } = store.recordResult(save, def.id, diffKey, r.score, r.medal);
-    const credits = P.creditsFor(r.score, r.medal, previousMedal);
+    // generated contracts are not stored in the save (one per seed); they pay half credits so they cannot be farmed
+    const { rec, previousMedal } = def.generated ? { rec: { best: r.score }, previousMedal: 'none' } : store.recordResult(save, def.id, diffKey, r.score, r.medal);
+    const credits = def.generated ? Math.round(P.creditsFor(r.score, r.medal, 'none') / 2) : P.creditsFor(r.score, r.medal, previousMedal);
     save.credits += credits;
     if (dailyRun) { const d = recordDaily(save, dailyRun.key, r.score, r.medal); rows.push(['Daily best', d.best]); }
     persist();
@@ -206,7 +207,7 @@ function debrief() {
   } else {
     rows.push(['Time', `${mission.time.toFixed(0)} s`]);
     $('d-medal').textContent = '';
-    store.recordResult(save, def.id, diffKey, 0, 'none');
+    if (!def.generated) store.recordResult(save, def.id, diffKey, 0, 'none');
   }
   $('d-table').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   sound?.[ok ? 'success' : 'fail']();
