@@ -1,0 +1,36 @@
+{
+  "id": "ast-01",
+  "world": "asteroid",
+  "hopper": "scout",
+  "type": "safe_landing",
+  "title": "Rubble Pile",
+  "briefing": "Gravity here is a fifth of a metre per second squared, so nothing stops by itself. Your throttle is capped at 12% (docking-thruster mode) so you can hover gently. Hop 480 m across the rubble to the green pad: start braking early, and keep an eye on your drift.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": -380,
+    "z": 300,
+    "r": 24
+  },
+  "par": {
+    "time": 200
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  },
+  "unlock": {
+    "mission": "moon-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Tas de gravats",
+      "briefing": "La gravité ici est d’un cinquième de m/s² : rien ne s’arrête tout seul. Vos gaz sont plafonnés à 12 % (mode propulseurs d’amarrage). Franchissez 480 m jusqu’au pad vert : freinez tôt et surveillez votre dérive."
+    }
+  }
+}

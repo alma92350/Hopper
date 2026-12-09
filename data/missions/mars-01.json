@@ -1,0 +1,39 @@
+{
+  "id": "mars-01",
+  "world": "mars",
+  "hopper": "scout",
+  "type": "precision_landing",
+  "title": "Dust Landing",
+  "briefing": "Hop 700 m across the red desert and put the Scout down inside the small green ring. The air is thin but it pushes back, and the wind gusts. Closer to the centre scores more.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": 450,
+    "z": -520,
+    "r": 12
+  },
+  "par": {
+    "time": 150
+  },
+  "scoring": {
+    "accuracy": true
+  },
+  "medals": {
+    "bronze": 1100,
+    "silver": 1700,
+    "gold": 2300
+  },
+  "unlock": {
+    "mission": "moon-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Atterrissage poussiéreux",
+      "briefing": "Franchissez 700 m de désert rouge et posez le Scout dans le petit anneau vert. L’air est mince mais il résiste, et le vent souffle en rafales. Plus vous êtes près du centre, plus vous marquez."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "ion-skipper",
+  "name": "Ion Skipper",
+  "price": 1800,
+  "description": "Feeble thrust but fantastic efficiency. It only gets off the ground on low-gravity worlds.",
+  "dryMass": 600,
+  "fuelCapacity": 90,
+  "maxThrust": 1500,
+  "isp": 1800,
+  "throttleRate": 0.5,
+  "rcsTorque": 700,
+  "inertia": 420,
+  "cd": 0.8,
+  "area": 3.0,
+  "legHeight": 1.2,
+  "legSpan": 1.3,
+  "landing": {
+    "soft": 1.8,
+    "hard": 3.6,
+    "horizontal": 1.4,
+    "tilt": 10
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "cadet": {
+    "name": "Cadet",
+    "assist": 2,
+    "tolerance": 1.6,
+    "fuel": 1.5,
+    "wind": 0.3,
+    "score": 0.75,
+    "failures": 0,
+    "events": 0.4,
+    "blurb": "Auto-levelling, wide landing tolerance, extra fuel, calm weather."
+  },
+  "pilot": {
+    "name": "Pilot",
+    "assist": 1,
+    "tolerance": 1.0,
+    "fuel": 1.0,
+    "wind": 1.0,
+    "score": 1.0,
+    "failures": 0,
+    "events": 0.8,
+    "blurb": "Rate damping only, normal tolerance, fuel and weather."
+  },
+  "veteran": {
+    "name": "Veteran",
+    "assist": 1,
+    "tolerance": 0.8,
+    "fuel": 0.85,
+    "wind": 1.3,
+    "score": 1.5,
+    "failures": 0.5,
+    "events": 1.2,
+    "blurb": "Tight tolerance, less fuel, stronger gusts, the occasional engine fault."
+  },
+  "ace": {
+    "name": "Ace",
+    "assist": 0,
+    "tolerance": 0.6,
+    "fuel": 0.7,
+    "wind": 1.6,
+    "score": 2.0,
+    "failures": 1.0,
+    "events": 1.5,
+    "blurb": "Fully manual, very tight tolerance, little fuel, storms and frequent faults."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "gas-01",
+  "world": "gas",
+  "hopper": "heavy-lifter",
+  "type": "safe_landing",
+  "title": "Cloud Deck",
+  "briefing": "There is no ground here, only platforms standing in the clouds. Fly the Heavy Lifter 570 m to the next platform. Fall off an edge and you sink into the dark below: past the pressure limit, the hopper is crushed. Strong winds and updrafts shove you around.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 32,
+    "y": 0,
+    "platform": true
+  },
+  "target": {
+    "x": 420,
+    "z": -380,
+    "r": 28,
+    "y": 25,
+    "platform": true
+  },
+  "par": {
+    "time": 260
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  },
+  "unlock": {
+    "mission": "ven-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Pont des nuages",
+      "briefing": "Il n’y a pas de sol ici, seulement des plateformes dans les nuages. Pilotez le Heavy Lifter sur 570 m jusqu’à la plateforme suivante. Si vous tombez, vous sombrez dans l’obscurité : au-delà de la limite de pression, le hopper est écrasé. Vents forts et courants ascendants vous bousculent."
+    }
+  }
+}

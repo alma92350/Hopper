@@ -1,0 +1,38 @@
+{
+  "id": "oce-01",
+  "world": "ocean",
+  "hopper": "scout",
+  "type": "safe_landing",
+  "title": "Island Hop",
+  "briefing": "Hop 590 m across open sea to the next island pad. The hopper cannot float: touching the water is the end of the mission. Rain, gusting wind and fog make the pads easy to lose, so follow the marker.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26,
+    "y": 6
+  },
+  "target": {
+    "x": 450,
+    "z": -380,
+    "r": 24,
+    "y": 6
+  },
+  "par": {
+    "time": 220
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  },
+  "unlock": {
+    "mission": "mars-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Saut d’île en île",
+      "briefing": "Franchissez 590 m de mer ouverte jusqu’à l’île suivante. Le hopper ne flotte pas : toucher l’eau met fin à la mission. Pluie, vent et brume font perdre les pads de vue : suivez le repère."
+    }
+  }
+}

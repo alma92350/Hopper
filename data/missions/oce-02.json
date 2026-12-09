@@ -1,0 +1,51 @@
+{
+  "id": "oce-02",
+  "world": "ocean",
+  "hopper": "cargo-mule",
+  "type": "cargo_transport",
+  "title": "Platform Delivery",
+  "briefing": "Load 400 kg of supplies on the blue island pad and deliver them to the offshore platform: a pad on a pylon standing in the open sea, with nothing around it but water. Mind the wind on the way in.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 28,
+    "y": 6
+  },
+  "target": {
+    "x": 380,
+    "z": -300,
+    "r": 26,
+    "y": 5,
+    "platform": true
+  },
+  "par": {
+    "time": 320
+  },
+  "medals": {
+    "bronze": 1200,
+    "silver": 1800,
+    "gold": 2400
+  },
+  "pickup": {
+    "x": -300,
+    "z": 200,
+    "r": 24,
+    "y": 6
+  },
+  "cargo": {
+    "mass": 400
+  },
+  "scoring": {
+    "cargo": 300
+  },
+  "unlock": {
+    "mission": "oce-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Livraison en mer",
+      "briefing": "Chargez 400 kg de provisions sur le pad bleu de l’île et livrez-les à la plateforme au large : un pad sur pilier au milieu de l’océan. Attention au vent à l’approche."
+    }
+  }
+}

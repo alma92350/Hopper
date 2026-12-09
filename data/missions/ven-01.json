@@ -1,0 +1,36 @@
+{
+  "id": "ven-01",
+  "world": "venus",
+  "hopper": "heavy-lifter",
+  "type": "safe_landing",
+  "title": "Acid Haze",
+  "briefing": "The air here is thick as soup: it slows you, shoves you around and hides everything beyond a few hundred metres. Take the Heavy Lifter 500 m to the pad. Tilt hard to make headway, and trust the marker.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 28
+  },
+  "target": {
+    "x": -400,
+    "z": -300,
+    "r": 26
+  },
+  "par": {
+    "time": 240
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  },
+  "unlock": {
+    "mission": "oce-02",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Brume acide",
+      "briefing": "L’air est épais comme de la soupe : il vous ralentit, vous bouscule et cache tout au-delà de quelques centaines de mètres. Conduisez le Heavy Lifter sur 500 m jusqu’au pad. Inclinez fort pour avancer et faites confiance au repère."
+    }
+  }
+}

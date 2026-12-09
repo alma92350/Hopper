@@ -1,0 +1,72 @@
+{
+  "id": "gas",
+  "name": "Jovara (gas giant)",
+  "gravity": 5.5,
+  "crushDepth": -350,
+  "atmosphere": {
+    "surfaceDensity": 1.0,
+    "scaleHeight": 6000,
+    "wind": 18,
+    "gust": 0.6,
+    "windDir": 0.3,
+    "updraft": 3
+  },
+  "terrain": {
+    "seed": 5150,
+    "amplitude": 0,
+    "frequency": 0.001,
+    "craters": 0,
+    "extent": 1500,
+    "gas": true
+  },
+  "sky": {
+    "color": "#f0d6a0",
+    "top": "#8a5a2e",
+    "horizon": "#f0d6a0",
+    "stars": false,
+    "fog": [
+      300,
+      6000
+    ]
+  },
+  "sun": {
+    "color": "#fff0d0",
+    "intensity": 2.2,
+    "dir": [
+      -0.4,
+      0.7,
+      -0.3
+    ]
+  },
+  "ambient": {
+    "sky": "#f0d6a0",
+    "ground": "#8a5a2e",
+    "intensity": 1.1
+  },
+  "ground": {
+    "base": "#000000"
+  },
+  "dust": {
+    "color": "#f0d6a0"
+  },
+  "clouds": {
+    "colors": [
+      "#f2dcae",
+      "#b3733e"
+    ],
+    "levels": [
+      -140,
+      -320,
+      -560
+    ]
+  },
+  "weather": {
+    "type": "none",
+    "density": 0,
+    "lightning": 30
+  },
+  "music": {
+    "root": 49,
+    "scale": "lydian"
+  }
+}

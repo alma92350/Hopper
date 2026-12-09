@@ -1,0 +1,39 @@
+{
+  "id": "ice-02",
+  "world": "ice",
+  "hopper": "scout",
+  "type": "safe_landing",
+  "title": "Geyser Run",
+  "briefing": "Geysers erupt across the plain on a cycle. Steam shows 4 seconds before each eruption, then a column of ice throws anything in it upward for 5 seconds. Fly around the plumes, or time your crossing, and land on the pad.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 26
+  },
+  "target": {
+    "x": 500,
+    "z": -400,
+    "r": 24
+  },
+  "par": {
+    "time": 240
+  },
+  "medals": {
+    "bronze": 1000,
+    "silver": 1600,
+    "gold": 2100
+  },
+  "hazards": {
+    "geysers": 7
+  },
+  "unlock": {
+    "mission": "ice-01",
+    "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Course de geysers",
+      "briefing": "Des geysers entrent en éruption sur la plaine selon un cycle. La vapeur apparaît 4 secondes avant, puis une colonne de glace projette tout ce qu’elle contient vers le haut pendant 5 secondes. Contournez les panaches ou chronométrez votre traversée."
+    }
+  }
+}

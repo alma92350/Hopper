@@ -1,0 +1,24 @@
+{
+  "id": "heavy-lifter",
+  "name": "Heavy Lifter",
+  "description": "Twin-engine brute built for dense, high-gravity worlds. Carries up to 1500 kg.",
+  "dryMass": 2400,
+  "fuelCapacity": 500,
+  "maxThrust": 36000,
+  "isp": 255,
+  "throttleRate": 0.35,
+  "rcsTorque": 5500,
+  "inertia": 5000,
+  "cd": 1.1,
+  "area": 8,
+  "legHeight": 1.9,
+  "legSpan": 2.6,
+  "cargoCapacity": 1500,
+  "landing": {
+    "soft": 3.0,
+    "hard": 5.5,
+    "horizontal": 1.8,
+    "tilt": 12
+  },
+  "price": 3500
+}
