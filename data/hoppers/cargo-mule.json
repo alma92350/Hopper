@@ -1,0 +1,18 @@
+{
+  "id": "cargo-mule",
+  "name": "Cargo Mule",
+  "description": "Heavy, powerful and sluggish. Carries up to 600 kg, with strong legs.",
+  "dryMass": 1600,
+  "fuelCapacity": 400,
+  "maxThrust": 13000,
+  "isp": 240,
+  "throttleRate": 0.4,
+  "rcsTorque": 3000,
+  "inertia": 2400,
+  "cd": 1.0,
+  "area": 6,
+  "legHeight": 1.6,
+  "legSpan": 2.2,
+  "cargoCapacity": 600,
+  "landing": { "soft": 2.6, "hard": 5.0, "horizontal": 1.5, "tilt": 12 }
+}

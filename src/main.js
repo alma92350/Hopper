@@ -17,29 +17,42 @@ if (!gl) { $('nogl').hidden = false; throw new Error('WebGL2 unavailable'); }
 
 const V = new URL(import.meta.url).search; // ?v=<sha> on the deployed site, empty locally
 const json = (p) => fetch(p + V).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); });
-const [world, hopper, difficulties, missionDef] = await Promise.all([
-  json('./data/worlds/moon.json'), json('./data/hoppers/scout.json'),
-  json('./data/difficulty.json'), json('./data/missions/moon-01.json'),
-]);
+const cache = new Map();
+const data = (kind, id) => {
+  const k = `${kind}/${id}`;
+  if (!cache.has(k)) cache.set(k, json(`./data/${kind}/${id}.json`));
+  return cache.get(k);
+};
+const [difficulties, missionIds] = await Promise.all([json('./data/difficulty.json'), json('./data/missions/index.json')]);
+const missions = await Promise.all(missionIds.map((id) => data('missions', id)));
 
 // ---- renderer / scene ----
 const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 60000);
-const pads = [missionDef.start, missionDef.target];
-const terrain = createTerrain(world.terrain, pads);
-buildWorld(scene, world, terrain, pads);
-const dust = new Dust(scene);
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+
+// The loaded mission: its world, hopper, terrain and scene. Rebuilt only when the mission changes.
+let ctx = null; // { def, world, hopper, terrain, scene, dust }
+async function loadMission(def) {
+  if (ctx?.def === def) return ctx;
+  const [world, hopper] = await Promise.all([data('worlds', def.world), data('hoppers', def.hopper)]);
+  if (ctx) ctx.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  const pads = [{ ...def.start, role: 'start' }, ...(def.pickup ? [{ ...def.pickup, role: 'pickup' }] : []), { ...def.target, role: 'target' }];
+  const terrain = createTerrain(world.terrain, pads);
+  const scene = new THREE.Scene();
+  buildWorld(scene, world, terrain, pads);
+  ctx = { def, world, hopper, terrain, scene, dust: new Dust(scene, world.dust.color) };
+  return ctx;
+}
 
 // ---- game state ----
 const controls = new Controls();
 const save = store.load();
 let sound = null;
 let difficultyKey = save.settings.difficulty in difficulties ? save.settings.difficulty : 'cadet';
-let flight, mission;
+let flight, mission, selected = missions[0];
 let screen = 'menu'; // menu | flying | paused | debrief
 
 function showScreen(name) {
@@ -52,21 +65,35 @@ function showScreen(name) {
 }
 
 function startMission() {
-  const diff = difficulties[difficultyKey];
+  const diff = difficulties[difficultyKey], { def, world, hopper, terrain } = ctx;
   flight = new Flight({ hopper, world, difficulty: diff, terrain });
-  const s = missionDef.start, t = missionDef.target;
+  const s = def.start, t = def.pickup || def.target;
   flight.reset(s.x, s.z, Math.atan2(-(t.x - s.x), -(t.z - s.z)));
-  mission = new Mission(missionDef, diff, hopper);
+  mission = new Mission(def, diff, hopper);
   window.__hopper = { flight, mission, terrain }; // handy for tests and tinkering
   showScreen('flying');
 }
 
 // ---- menu ----
-function renderMenu() {
-  $('m-title').textContent = missionDef.title.toUpperCase();
-  $('m-brief').textContent = missionDef.briefing;
-  const rec = save.missions[missionDef.id];
-  $('m-meta').textContent = `${world.name} · ${hopper.name} · g ${world.gravity} m/s²` + (rec ? ` · best ${rec.best} (${rec.medal})` : '');
+const MEDAL = { none: '', bronze: ' \u00b7 bronze', silver: ' \u00b7 silver', gold: ' \u00b7 GOLD' };
+async function renderMenu() {
+  const def = selected, rec = save.missions[def.id];
+  const list = $('m-list'); list.innerHTML = '';
+  for (const m of missions) {
+    const b = document.createElement('button');
+    const r = save.missions[m.id];
+    b.className = 'ghost mcard' + (m === def ? ' sel' : '');
+    b.innerHTML = `${m.title.toUpperCase()}<small>${m.world} \u00b7 ${m.hopper}${r ? ` \u00b7 best ${r.best}${MEDAL[r.medal]}` : ''}</small>`;
+    b.onclick = () => { selected = m; sound?.click(); renderMenu(); };
+    list.append(b);
+  }
+  const launch = $('launch'); launch.disabled = true; launch.textContent = 'LOADING...';
+  const c = await loadMission(def);
+  if (def !== selected) return; // selection changed while loading
+  launch.disabled = false; launch.textContent = 'LAUNCH';
+  $('m-title').textContent = def.title.toUpperCase();
+  $('m-brief').textContent = def.briefing;
+  $('m-meta').textContent = `${c.world.name} \u00b7 ${c.hopper.name} \u00b7 g ${c.world.gravity} m/s\u00b2` + (c.world.atmosphere.surfaceDensity ? ' \u00b7 atmosphere + wind' : ' \u00b7 vacuum') + (rec ? ` \u00b7 best ${rec.best}${MEDAL[rec.medal]}` : '');
   const box = $('m-diff'); box.innerHTML = '';
   for (const [k, d] of Object.entries(difficulties)) {
     const b = document.createElement('button');
@@ -77,7 +104,7 @@ function renderMenu() {
   $('m-blurb').textContent = difficulties[difficultyKey].blurb;
 }
 function gesture() { if (!sound) sound = new Sound(); sound.resume(); }
-$('launch').onclick = () => { gesture(); sound.click(); startMission(); };
+$('launch').onclick = () => { if (!ctx || ctx.def !== selected) return; gesture(); sound.click(); startMission(); };
 $('resume').onclick = () => togglePause();
 $('quit').onclick = () => { renderMenu(); showScreen('menu'); };
 $('retry').onclick = () => { gesture(); startMission(); };
@@ -91,7 +118,7 @@ controls.on('KeyP', togglePause);
 controls.on('KeyF', () => { if (screen === 'flying') flight.assist = (flight.assist + 1) % 3; });
 controls.on('KeyR', () => { if (screen === 'flying' || screen === 'debrief') startMission(); });
 controls.on('KeyM', () => { if (sound) sound.setVolume(sound.master.gain.value > 0 ? 0 : 0.7); });
-controls.on('Enter', () => { if (screen === 'menu') $('launch').click(); });
+controls.on('Enter', () => { if (screen === 'menu' && !$('launch').disabled) $('launch').click(); });
 
 // ---- debrief ----
 function debrief() {
@@ -106,12 +133,12 @@ function debrief() {
       ['Fuel left', `${(100 * flight.fuel / flight.fuel0).toFixed(0)} %`], ['Landing', r.parts.landing], ['Softness', r.parts.softness],
       ['Fuel bonus', r.parts.fuel], ['Time bonus', r.parts.time], ['Perfect bonus', r.parts.perfect],
       [`Difficulty ×${r.multiplier}`, ''], ['SCORE', r.score]);
-    const rec = store.recordResult(save, missionDef.id, difficultyKey, r.score, r.medal);
+    const rec = store.recordResult(save, ctx.def.id, difficultyKey, r.score, r.medal);
     $('d-medal').textContent = `Medal: ${r.medal.toUpperCase()}  ·  Best: ${rec.best}`;
   } else {
     rows.push(['Time', `${mission.time.toFixed(0)} s`]);
     $('d-medal').textContent = '';
-    store.recordResult(save, missionDef.id, difficultyKey, 0, 'none');
+    store.recordResult(save, ctx.def.id, difficultyKey, 0, 'none');
   }
   $('d-table').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   sound?.[ok ? 'success' : 'fail']();
@@ -141,23 +168,25 @@ function frame(now) {
       acc -= STEP;
       if (mission.state !== 'active') { debrief(); break; }
     }
-    dust.update(dt, flight, terrain);
-    sound?.update(flight.throttle, Math.abs(input.pitch) + Math.abs(input.roll) + Math.abs(input.yaw), flight.density(), dt);
+    ctx.dust.update(dt, flight, ctx.terrain);
+    const air = Math.hypot(flight.vel.x - flight.windX, flight.vel.y, flight.vel.z - flight.windZ);
+    sound?.update(flight.throttle, Math.abs(input.pitch) + Math.abs(input.roll) + Math.abs(input.yaw), flight.density(), dt, air);
   }
-  if (flight) {
+  if (flight && screen !== 'menu') {
     shake = flight.throttle * (flight.grounded ? 0.004 : 0.008);
     up.set(0, 1, 0).applyQuaternion(flight.q);
     camera.position.copy(flight.pos).addScaledVector(up, 0.9);
     camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
     camera.quaternion.copy(camQ.copy(flight.q).multiply(tiltQ));
-    if (screen !== 'menu') hud.update(flight, mission, camera, THREE.Vector3, screen === 'flying' ? sound : null);
-  } else {
-    camera.position.set(-60, terrain.heightAt(-60, 80) + 25, 80);
-    camera.lookAt(missionDef.target.x, 40, missionDef.target.z);
+    hud.update(flight, mission, camera, THREE.Vector3, screen === 'flying' ? sound : null);
+  } else if (ctx) {
+    const { terrain, def } = ctx; // menu backdrop
+    camera.position.set(def.start.x - 60, terrain.heightAt(def.start.x - 60, def.start.z + 80) + 25, def.start.z + 80);
+    camera.lookAt(def.target.x, 40, def.target.z);
   }
-  renderer.render(scene, camera);
+  if (ctx) renderer.render(ctx.scene, camera);
 }
 renderer.setAnimationLoop(frame);
 
-renderMenu();
 showScreen('menu');
+renderMenu();

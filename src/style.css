@@ -51,3 +51,9 @@ table { margin: 8px auto; border-collapse: collapse; text-align: left; }
 td { padding: 2px 14px; } td:last-child { text-align: right; }
 #d-title.win { color: #7dffa8; } #d-title.lose { color: var(--bad); }
 #nogl { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #200; color: #fff; z-index: 9; }
+#obj { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: .95rem; }
+#obj span { background: var(--bg); padding: 4px 12px; border-radius: 4px; }
+#h-warrow { display: inline-block; transition: transform .1s; font-size: 1.1rem; opacity: 1; }
+.choices.wrap { flex-wrap: wrap; max-width: 760px; }
+.mcard { text-align: left; letter-spacing: .05em; padding: 8px 14px; }
+.mcard small { display: block; opacity: .75; font-weight: 400; letter-spacing: 0; }

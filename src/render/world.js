@@ -44,20 +44,21 @@ export function buildWorld(scene, world, terrain, pads) {
   // Pads
   const padObjs = [];
   pads.forEach((p, i) => {
-    const target = i === pads.length - 1;
+    const role = p.role || (i === pads.length - 1 ? 'target' : 'start');
+    const target = role !== 'start';
     const y = terrain.heightAt(p.x, p.z);
     const g = new THREE.Group();
     g.position.set(p.x, y, p.z);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.3, 48), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }));
     disc.position.y = 0.1;
-    const ringCol = target ? 0x33ff88 : 0xffb030;
+    const ringCol = role === 'target' ? 0x33ff88 : role === 'pickup' ? 0x4aa8ff : 0xffb030;
     const ring = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.82, p.r * 0.93, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ringCol }));
     ring.position.y = 0.27;
     const cross = new THREE.Mesh(new THREE.RingGeometry(p.r * 0.08, p.r * 0.16, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: ringCol }));
     cross.position.y = 0.27;
     g.add(disc, ring, cross);
     if (target) {
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 60, 8), new THREE.MeshBasicMaterial({ color: 0x33ff88 }));
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 60, 8), new THREE.MeshBasicMaterial({ color: ringCol }));
       beacon.position.y = 30;
       g.add(beacon);
       padObjs.push({ beacon });
@@ -84,15 +85,27 @@ export function buildWorld(scene, world, terrain, pads) {
   }
 
   scene.background = new THREE.Color(world.sky.color);
+  if (world.sky.top) {
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(25000, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: new THREE.Color(world.sky.top) }, hor: { value: new THREE.Color(world.sky.horizon) } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y, 0.0, 1.0); gl_FragColor = vec4(mix(hor, top, pow(h, 0.5)), 1.0);\n#include <colorspace_fragment>\n}',
+    }));
+    dome.renderOrder = -1;
+    scene.add(dome);
+  }
+  if (world.sky.fog) scene.fog = new THREE.Fog(world.sky.horizon || world.sky.color, ...world.sky.fog);
   const sun = new THREE.DirectionalLight(world.sun.color, world.sun.intensity);
   sun.position.set(...world.sun.dir).multiplyScalar(1000);
-  scene.add(sun, new THREE.HemisphereLight(0x222a38, 0x15110d, 0.55));
+  const amb = world.ambient;
+  scene.add(sun, new THREE.HemisphereLight(new THREE.Color(amb.sky), new THREE.Color(amb.ground), amb.intensity));
   return { padObjs };
 }
 
 // Ballistic dust kicked up by the engine plume (airless: no drag, just gravity).
 export class Dust {
-  constructor(scene, count = 500) {
+  constructor(scene, color = '#c9c2b4', count = 500) {
     this.n = count;
     this.pos = new Float32Array(count * 3);
     this.vel = new Float32Array(count * 3);
@@ -100,13 +113,17 @@ export class Dust {
     this.next = 0;
     for (let i = 0; i < count; i++) this.pos[i * 3 + 1] = -1e5;
     const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
-    this.points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xc9c2b4, size: 1.6, transparent: true, opacity: 0.7, depthWrite: false }));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const c2 = cv.getContext('2d'), gr = c2.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c2.fillStyle = gr; c2.fillRect(0, 0, 32, 32);
+    this.points = new THREE.Points(geo, new THREE.PointsMaterial({ color: new THREE.Color(color), map: new THREE.CanvasTexture(cv), size: 2.4, transparent: true, opacity: 0.55, depthWrite: false }));
     this.points.frustumCulled = false;
     scene.add(this.points);
   }
 
   update(dt, flight, terrain) {
-    const g = flight.gravity, a = flight.agl;
+    const g = flight.gravity, a = flight.agl, drag = Math.exp(-dt * 1.2 * Math.min(1, flight.density() * 4));
     if (!flight.crashed && flight.throttle > 0.05 && a < 30) {
       const rate = 260 * flight.throttle * (1 - a / 30);
       for (let k = Math.random() < (rate * dt) % 1 ? 1 : 0, c = Math.floor(rate * dt) + k; c > 0; c--) this.spawn(flight, terrain);
@@ -115,7 +132,7 @@ export class Dust {
       if (this.life[i] <= 0) continue;
       this.life[i] -= dt;
       const j = i * 3;
-      this.vel[j + 1] -= g * dt;
+      this.vel[j] *= drag; this.vel[j + 2] *= drag; this.vel[j + 1] = this.vel[j + 1] * drag - g * dt;
       this.pos[j] += this.vel[j] * dt; this.pos[j + 1] += this.vel[j + 1] * dt; this.pos[j + 2] += this.vel[j + 2] * dt;
       if (this.life[i] <= 0 || this.pos[j + 1] < terrain.heightAt(this.pos[j], this.pos[j + 2])) { this.life[i] = 0; this.pos[j + 1] = -1e5; }
     }

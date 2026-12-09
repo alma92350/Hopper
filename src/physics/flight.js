@@ -52,11 +52,14 @@ export class Flight {
     this.hull = 1;
     this.assist = this.difficulty.assist;
     this.fuelOutSent = false;
+    this.payload = 0; // kg of cargo on board
+    this.time = 0;
+    this.windX = 0; this.windZ = 0;
     this.events.length = 0;
     this.lastImpact = null;
   }
 
-  get mass() { return this.hopper.dryMass + this.fuel; }
+  get mass() { return this.hopper.dryMass + this.fuel + this.payload; }
   get gravity() { return this.world.gravity; }
   get ground() { return this.terrain.heightAt(this.pos.x, this.pos.z); }
   get agl() { return this.pos.y - this.hopper.legHeight - this.ground; }
@@ -69,8 +72,20 @@ export class Flight {
     return a.surfaceDensity * Math.exp(-Math.max(0, this.agl) / a.scaleHeight);
   }
 
+  // Mean wind plus deterministic gusts (two summed sines), scaled by difficulty.
+  updateWind() {
+    const a = this.world.atmosphere, k = this.difficulty.wind;
+    if (!a.wind || !k) { this.windX = this.windZ = 0; return; }
+    const t = this.time;
+    const s = a.wind * k * (1 + (a.gust || 0) * (0.6 * Math.sin(t * 0.37) + 0.4 * Math.sin(t * 1.3 + 2)));
+    this.windX = Math.cos(a.windDir || 0) * s;
+    this.windZ = Math.sin(a.windDir || 0) * s;
+  }
+
   step(dt, input) {
     if (this.crashed) return;
+    this.time += dt;
+    this.updateWind();
     const h = this.hopper, g = this.gravity;
 
     // --- throttle & fuel ---
@@ -107,8 +122,7 @@ export class Flight {
     let ax = (_up.x * thrust) / mass, ay = (_up.y * thrust) / mass - g, az = (_up.z * thrust) / mass;
     const rho = this.density();
     if (rho > 0) {
-      const wind = (this.world.atmosphere.wind || 0) * this.difficulty.wind;
-      const rx = this.vel.x - wind, ry = this.vel.y, rz = this.vel.z;
+      const rx = this.vel.x - this.windX, ry = this.vel.y, rz = this.vel.z - this.windZ;
       const s = (-0.5 * rho * h.cd * h.area * Math.hypot(rx, ry, rz)) / mass;
       ax += s * rx; ay += s * ry; az += s * rz;
     }

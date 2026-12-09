@@ -1,0 +1,15 @@
+{
+  "id": "mars-02",
+  "world": "mars",
+  "hopper": "cargo-mule",
+  "type": "cargo_transport",
+  "title": "Dust Run",
+  "briefing": "Fly the Cargo Mule to the blue pad and sit still while 500 kg of samples are loaded, then haul them to the green pad at the far base. The extra mass makes the Mule slower to turn and hungrier for fuel, so plan your burns.",
+  "start": { "x": 0, "z": 0, "r": 28 },
+  "pickup": { "x": -350, "z": 250, "r": 24 },
+  "target": { "x": 350, "z": -350, "r": 24 },
+  "cargo": { "mass": 500 },
+  "par": { "time": 300 },
+  "scoring": { "cargo": 300 },
+  "medals": { "bronze": 1200, "silver": 1800, "gold": 2400 }
+}

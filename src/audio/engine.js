@@ -27,6 +27,13 @@ export class Sound {
     this.rcs.src.connect(this.rcs.filt).connect(this.rcs.gain).connect(this.master);
     this.rcs.src.start();
 
+    // wind: bandpassed noise, louder with relative airspeed x air density
+    this.wind = { src: noise(), filt: c.createBiquadFilter(), gain: c.createGain() };
+    this.wind.filt.type = 'bandpass'; this.wind.filt.frequency.value = 500; this.wind.filt.Q.value = 0.6;
+    this.wind.gain.gain.value = 0;
+    this.wind.src.connect(this.wind.filt).connect(this.wind.gain).connect(this.master);
+    this.wind.src.start();
+
     this.beepAt = 0;
   }
 
@@ -34,12 +41,15 @@ export class Sound {
   setVolume(v) { this.master.gain.value = v; }
 
   // density 0 = vacuum: only sound conducted through the hull (muffled, quiet)
-  update(throttle, rcsActivity, density, dt) {
+  update(throttle, rcsActivity, density, dt, airspeed = 0) {
     const t = this.ctx.currentTime, air = Math.min(1, 0.3 + density * 2);
     this.thr.gain.gain.setTargetAtTime(throttle * 0.5 * air, t, 0.05);
     this.thr.filt.frequency.setTargetAtTime(150 + throttle * (500 + 1500 * density), t, 0.08);
     this.thr.og.gain.setTargetAtTime(throttle * 0.25, t, 0.05);
     this.thr.osc.frequency.setTargetAtTime(32 + throttle * 28, t, 0.1);
+    const w = Math.min(0.35, density * airspeed * 0.04);
+    this.wind.gain.gain.setTargetAtTime(w, t, 0.2);
+    this.wind.filt.frequency.setTargetAtTime(300 + airspeed * 14, t, 0.2);
     this.rcs.gain.gain.setTargetAtTime(Math.min(1, rcsActivity) * 0.05 * air, t, 0.02);
   }
 

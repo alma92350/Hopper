@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   alt: $('h-alt'), vs: $('h-vs'), hs: $('h-hs'), tilt: $('h-tilt'), fuel: $('h-fuel'), thr: $('h-thr'), lim: $('h-lim'),
   dist: $('h-dist'), timer: $('timer'), msg: $('msg'), warn: $('warn'), assist: $('assist'),
-  marker: $('marker'), adi: $('adi'),
+  marker: $('marker'), adi: $('adi'), obj: $('obj'), wind: $('h-wind'), warrow: $('h-warrow'), windRow: $('wind-row'),
 };
 const ctx = el.adi.getContext('2d');
 const ASSIST = ['MANUAL', 'RATE DAMPING', 'AUTO-LEVEL'];
@@ -45,6 +45,12 @@ export const hud = {
     setClass(el.tilt, f.tilt <= tol.tilt ? 'ok' : f.tilt <= tol.tilt * 1.5 ? 'caution' : 'bad');
     el.lim.textContent = `SAFE TOUCHDOWN: V<${tol.soft.toFixed(1)}  H<${tol.horizontal.toFixed(1)}  TILT<${(tol.tilt * 180 / Math.PI).toFixed(0)}°`;
 
+    const wsp = Math.hypot(f.windX, f.windZ);
+    el.windRow.hidden = f.world.atmosphere.surfaceDensity === 0;
+    el.wind.textContent = wsp.toFixed(0);
+    const fwd = new V3(0, 0, -1).applyQuaternion(f.q), rgt = new V3(1, 0, 0).applyQuaternion(f.q);
+    el.warrow.style.transform = `rotate(${Math.atan2(f.windX * rgt.x + f.windZ * rgt.z, f.windX * fwd.x + f.windZ * fwd.z) * 57.3}deg)`;
+    el.obj.innerHTML = `<span>${mission.objective}${f.payload ? ` \u00b7 cargo ${f.payload} kg` : ''}</span>`;
     el.dist.textContent = mission.distanceToTarget(f.pos).toFixed(0);
     const t = Math.floor(mission.time);
     el.timer.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -66,7 +72,9 @@ export const hud = {
     drawADI(Math.asin(Math.max(-1, Math.min(1, fw.y))), Math.asin(Math.max(-1, Math.min(1, rt.y))));
 
     // target marker projected on screen (clamped to the edge when off-screen)
-    const p = new V3(mission.def.target.x, f.terrain.heightAt(mission.def.target.x, mission.def.target.z) + 30, mission.def.target.z).project(camera);
+    const goal = mission.goal, mc = mission.phase === 'pickup' ? '#4aa8ff' : '#33ff88';
+    el.marker.style.color = mc; el.marker.firstElementChild.style.borderColor = mc;
+    const p = new V3(goal.x, f.terrain.heightAt(goal.x, goal.z) + 30, goal.z).project(camera);
     const behind = p.z > 1;
     let x = p.x, y = p.y;
     if (behind) { x = -x; y = -y; }

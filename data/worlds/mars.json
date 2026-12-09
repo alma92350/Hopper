@@ -1,0 +1,12 @@
+{
+  "id": "mars",
+  "name": "Ares (thin-air desert)",
+  "gravity": 3.71,
+  "atmosphere": { "surfaceDensity": 0.35, "scaleHeight": 11000, "wind": 14, "gust": 0.6, "windDir": 0.6 },
+  "terrain": { "seed": 4242, "amplitude": 55, "frequency": 0.0017, "craters": 35, "extent": 1500 },
+  "sky": { "color": "#e3b08a", "top": "#6d4a3c", "horizon": "#e3b08a", "earth": false, "stars": false, "fog": [400, 9000] },
+  "sun": { "color": "#ffe2c0", "intensity": 2.6, "dir": [-0.6, 0.55, -0.4] },
+  "ambient": { "sky": "#e8c0a0", "ground": "#6a3a24", "intensity": 1.0 },
+  "ground": { "base": "#a8623c" },
+  "dust": { "color": "#c98f6a" }
+}

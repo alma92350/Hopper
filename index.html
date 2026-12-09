@@ -19,6 +19,7 @@
       <div class="row"><span>ALT</span><b id="h-alt">0</b><small>m</small></div>
       <div class="row"><span>V/S</span><b id="h-vs">0.0</b><small>m/s</small></div>
       <div class="row"><span>H/S</span><b id="h-hs">0.0</b><small>m/s</small></div>
+      <div class="row" id="wind-row"><span>WIND</span><b id="h-wind">0</b><small id="h-warrow">&uarr;</small></div>
       <div class="row"><span>TILT</span><b id="h-tilt">0</b><small>&deg;</small></div>
       <div class="bar"><span>FUEL</span><div><i id="h-fuel"></i></div></div>
       <div class="bar"><span>THR</span><div><i id="h-thr"></i></div></div>
@@ -27,6 +28,7 @@
     <canvas id="adi" width="140" height="140"></canvas>
     <div id="tgt"><span>PAD</span> <b id="h-dist">0</b> m</div>
     <div id="timer">0:00</div>
+    <div id="obj"></div>
     <div id="msg"></div>
     <div id="warn"></div>
     <div id="assist"></div>
@@ -35,7 +37,8 @@
 
   <section class="screen" id="menu">
     <h1>HOPPER</h1>
-    <p class="sub">M1 &middot; <span id="ver">dev</span></p>
+    <p class="sub">M2 &middot; <span id="ver">dev</span></p>
+    <div id="m-list" class="choices wrap"></div>
     <div class="card">
       <h2 id="m-title"></h2>
       <p id="m-brief"></p>
