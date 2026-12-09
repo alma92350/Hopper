@@ -160,3 +160,17 @@ test('the new worlds\' missions are winnable by a vertical descent onto the targ
     assert.equal(m.state, 'success', `${id}: ${m.failReason}`);
   }
 });
+
+test('gas giant: no ground, platforms only, crush depth, density by altitude', () => {
+  const { world, terrain, flight: f } = setup(mission('gas-01'));
+  assert.equal(terrain.platformAt(0, 0), 0);
+  assert.equal(terrain.platformAt(200, 200), null);
+  assert.ok(f.agl < 5 && f.density() > 0.9, 'starts on the platform in thick air');
+  f.pos.x = 200; f.pos.z = 200; f.pos.y = 3000;
+  assert.ok(f.density() < 0.7 && f.agl > 2000);
+  // fall off the platform: crushed below the pressure limit
+  f.grounded = false; f.pos.y = world.crushDepth + 20; f.vel.y = -30;
+  for (let i = 0; i < 1200 && !f.crashed; i++) f.step(1 / 120, idle);
+  assert.equal(f.crashed, true);
+  assert.ok(f.events.some((e) => e.type === 'crash' && e.reason === 'crush'));
+});

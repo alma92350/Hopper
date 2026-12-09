@@ -2,7 +2,7 @@ import { registerLang } from './i18n.js';
 registerLang('fr', {
   'menu.missions': 'MISSIONS', 'menu.hangar': 'HANGAR', 'menu.settings': 'RÉGLAGES',
   'menu.loading': 'CHARGEMENT...', 'menu.launch': 'DÉCOLLER', 'menu.locked': 'VERROUILLÉ', 'menu.pickHopper': 'CHOISIR UN HOPPER',
-  'menu.needs': 'nécessite', 'hangar.buy': 'ACHETER', 'hangar.max': 'max',
+  'menu.needs': 'nécessite', 'menu.daily': 'DÉFI DU JOUR', 'menu.dailyBlurb': 'même mission et météo pour tous, aujourd\'hui', 'hangar.buy': 'ACHETER', 'hangar.max': 'max',
   'pause.title': 'PAUSE', 'pause.resume': 'REPRENDRE', 'pause.quit': 'ABANDONNER',
   'debrief.fail': 'MISSION ÉCHOUÉE', 'debrief.win': 'ATTERRISSAGE', 'debrief.tut': 'ÉCOLE DE PILOTAGE TERMINÉE',
   'debrief.again': 'REJOUER', 'debrief.menu': 'MENU', 'debrief.credits': 'crédits', 'debrief.balance': 'solde',

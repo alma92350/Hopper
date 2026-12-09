@@ -134,3 +134,18 @@ test('hover barge: buoyancy lifts part of its weight, but never enough to float 
   const ff = w.gravity * 3;
   assert.ok(-f.vel.y < ff * 0.9 && -f.vel.y > 0, `vy ${f.vel.y}, free-fall ${ff}`);
 });
+
+test('daily challenge is deterministic per UTC date and tracks the best score', async () => {
+  const D = await import('../src/game/daily.js');
+  const s = fresh(); for (const m of missions) s.missions[m.id] = { medal: 'bronze' };
+  const day = new Date('2026-03-05T23:59:00Z');
+  const a = D.dailyPick(missions, s, day), b = D.dailyPick(missions, s, new Date('2026-03-05T00:01:00Z'));
+  assert.equal(a.def.id, b.def.id); assert.equal(a.seed, b.seed);
+  assert.notEqual(a.def.type, 'tutorial');
+  const seeds = new Set(); for (let i = 1; i < 20; i++) seeds.add(D.dailyPick(missions, s, new Date(Date.UTC(2026, 2, i))).def.id);
+  assert.ok(seeds.size > 3, 'varies across days');
+  D.recordDaily(s, a.key, 900, 'silver'); const r = D.recordDaily(s, a.key, 700, 'bronze');
+  assert.equal(r.best, 900); assert.equal(r.plays, 2);
+  D.recordDaily(s, '2026-03-06', 100, 'bronze'); assert.deepEqual(Object.keys(s.daily), ['2026-03-06']);
+  assert.equal(D.dailyPick(missions, fresh(), day).def.type !== 'tutorial', true);
+});

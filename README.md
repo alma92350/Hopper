@@ -27,6 +27,8 @@ ES modules need an HTTP server; `file://` will not work.
 | `ice-02` Geyser Run | Ice moon | Scout | safe landing through erupting geysers |
 | `ven-01` Acid Haze | Venus | Heavy Lifter | safe landing in dense air |
 | `ven-02` Storm Delivery | Venus | Heavy Lifter | cargo through a lightning storm |
+| `gas-01` Cloud Deck | Jovara (gas giant) | Heavy Lifter | no ground: platform to platform, fall off and you are crushed below the pressure limit |
+| `gas-02` Barge Run | Jovara (gas giant) | Hover Barge | carry 600 kg between cloud platforms; the gas envelope does the lifting |
 
 Add content by dropping JSON into `data/` and listing mission ids in `data/missions/index.json`.
 
@@ -36,6 +38,10 @@ Missions unlock in a chain (bronze medal or better opens the next ones). Credits
 hoppers and upgrades in the Hangar. Every mission comes with a free loaner hopper; hoppers you own can fly
 any mission they are physically able to. Difficulty tiers: Cadet, Pilot, Veteran, Ace. Random events
 (gusts, engine faults, radio chatter, meteors, the odd UFO) are seeded and always telegraphed.
+
+### Daily challenge
+
+The top card of the mission list is the **Daily Challenge**: one unlocked mission picked by UTC date, with the same wind and event seed for everybody that day. Your best score of the day is kept in the save.
 
 ## Controls
 

@@ -1,0 +1,53 @@
+{
+  "id": "gas-02",
+  "world": "gas",
+  "hopper": "hover-barge",
+  "type": "cargo_transport",
+  "title": "Barge Run",
+  "briefing": "Take the Hover Barge to the blue platform, load 600 kg, and carry it across to the green platform. The barge's gas envelope takes most of its weight in this thick air, so it hovers cheaply, but it turns slowly and the wind pushes its big hull around.",
+  "start": {
+    "x": 0,
+    "z": 0,
+    "r": 32,
+    "y": 0,
+    "platform": true
+  },
+  "target": {
+    "x": 400,
+    "z": -250,
+    "r": 28,
+    "y": 30,
+    "platform": true
+  },
+  "par": {
+    "time": 380
+  },
+  "medals": {
+    "bronze": 1200,
+    "silver": 1800,
+    "gold": 2400
+  },
+  "unlock": {
+    "mission": "gas-01",
+    "medal": "bronze"
+  },
+  "pickup": {
+    "x": -350,
+    "z": 250,
+    "r": 28,
+    "y": 10,
+    "platform": true
+  },
+  "cargo": {
+    "mass": 600
+  },
+  "scoring": {
+    "cargo": 300
+  },
+  "i18n": {
+    "fr": {
+      "title": "Convoi de la barge",
+      "briefing": "Menez la Hover Barge jusqu’à la plateforme bleue, chargez 600 kg et transportez-les jusqu’à la plateforme verte. L’enveloppe de gaz de la barge supporte l’essentiel de son poids dans cet air dense : elle plane à moindre coût, mais tourne lentement et le vent pousse sa grosse coque."
+    }
+  }
+}

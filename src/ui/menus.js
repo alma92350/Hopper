@@ -1,3 +1,4 @@
+import { dailyPick } from '../game/daily.js';
 import * as P from '../game/progression.js';
 import { loc } from '../core/i18n.js';
 
@@ -39,6 +40,14 @@ export function createMenus(app) {
   async function renderMissions() {
     const me = ++seq, def = selected;
     const list = $('m-list'); list.innerHTML = '';
+    const daily = dailyPick(app.missions, app.save);
+    if (daily) {
+      const rec = app.save.daily?.[daily.key];
+      const b = el('button', 'ghost mcard daily' + (app.dailyActive && selected === daily.def ? ' sel' : ''),
+        `★ ${app.t('menu.daily')}: ${loc(daily.def, 'title').toUpperCase()}<small>${rec ? `best today ${rec.best}${MEDAL[rec.medal]}` : app.t('menu.dailyBlurb')}</small>`);
+      b.onclick = () => { selected = daily.def; hopperPick = null; app.dailyActive = daily; app.sound()?.click(); renderMissions(); };
+      list.append(b);
+    }
     const groups = new Map();
     for (const m of app.missions) (groups.get(m.world) || groups.set(m.world, []).get(m.world)).push(m);
     for (const [w, ms] of groups) {
@@ -48,7 +57,7 @@ export function createMenus(app) {
         const r = app.save.missions[m.id], open = P.isUnlocked(m, app.save);
         const b = el('button', 'ghost mcard' + (m === def ? ' sel' : '') + (open ? '' : ' locked'),
           `${open ? '' : '🔒 '}${loc(m, 'title').toUpperCase()}<small>${open ? (r ? `best ${r.best}${MEDAL[r.medal]}` : m.type.replace('_', ' ')) : `${app.t('menu.needs')} ${loc(app.missionById[m.unlock.mission], 'title')} (${m.unlock.medal})`}</small>`);
-        b.onclick = () => { selected = m; hopperPick = null; app.sound()?.click(); renderMissions(); };
+        b.onclick = () => { selected = m; hopperPick = null; app.dailyActive = null; app.sound()?.click(); renderMissions(); };
         row.append(b);
       }
       list.append(row);
@@ -87,7 +96,7 @@ export function createMenus(app) {
     $('m-blurb').textContent = cadet().blurb;
     launch.disabled = !open || !okChosen;
     launch.textContent = !open ? app.t('menu.locked') : !okChosen ? app.t('menu.pickHopper') : app.t('menu.launch');
-    launch.onclick = () => app.launch({ def, hopperId: chosen, diffKey: app.save.settings.difficulty });
+    launch.onclick = () => app.launch({ def, hopperId: chosen, diffKey: app.save.settings.difficulty, daily: app.dailyActive && app.dailyActive.def === def ? app.dailyActive : null });
   }
 
   // ---------------- hangar ----------------

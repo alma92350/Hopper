@@ -1,3 +1,4 @@
+import { recordDaily } from './game/daily.js';
 import * as THREE from 'three';
 import { Flight } from './physics/flight.js';
 import { Mission } from './game/mission.js';
@@ -84,6 +85,7 @@ const controls = new Controls(S.keys);
 const persist = () => store.save(save);
 let sound = null, music = null;
 let flight, mission, events, hopperUsed, diffKey, runCount = 0;
+let dailyRun = null;
 let screen = 'menu'; // menu | flying | paused | debrief
 let lastStep = 0, prevGeyser = null, last = performance.now(), acc = 0;
 
@@ -132,8 +134,8 @@ function adaptQuality(dt) {
   else if (ema < 1 / 57 && qLevel > 0) { qLevel--; qCool = 10; renderer.setPixelRatio(LEVELS[qLevel]); resize(); }
 }
 
-function startMission(def, hopperId, key, seedOverride) {
-  diffKey = key;
+function startMission(def, hopperId, key, seedOverride, daily = null) {
+  diffKey = key; dailyRun = daily;
   const diff = difficulties[key], { world, terrain } = ctx;
   const base = hopperById[hopperId];
   hopperUsed = save.owned.includes(hopperId) ? P.applyUpgrades(base, save.upgrades[hopperId]) : base;
@@ -149,14 +151,14 @@ function startMission(def, hopperId, key, seedOverride) {
   window.__hopper = { flight, mission, terrain, geysers: ctx.geysers, events };
   showScreen('flying');
 }
-const relaunch = () => { gesture(); startMission(ctx.def, hopperUsed.id, diffKey); };
+const relaunch = () => { gesture(); startMission(ctx.def, hopperUsed.id, diffKey, dailyRun?.seed, dailyRun); };
 
 // ---- menus ----
 const menuApp = {
   save, persist, missions, missionById, hopperList, difficulties, t, sound: () => sound,
   initial: save.missions['tut-01'] ? missions.find((m) => m.id !== 'tut-01') : missions[0],
   load: loadMission,
-  launch: ({ def, hopperId, diffKey: key }) => { gesture(); sound.click(); startMission(def, hopperId, key); },
+  launch: ({ def, hopperId, diffKey: key, daily }) => { gesture(); sound.click(); startMission(def, hopperId, key, daily?.seed, daily); },
 };
 const menus = createMenus(menuApp);
 menus.addPanel('settings', () => t('menu.settings'), settingsPanel({ app: menuApp, controls, apply: applyAll, rerender: () => menus.render() }));
@@ -192,7 +194,9 @@ function debrief() {
       [`Difficulty ×${r.multiplier}`, ''], ['SCORE', r.score]);
     const { rec, previousMedal } = store.recordResult(save, def.id, diffKey, r.score, r.medal);
     const credits = P.creditsFor(r.score, r.medal, previousMedal);
-    save.credits += credits; persist();
+    save.credits += credits;
+    if (dailyRun) { const d = recordDaily(save, dailyRun.key, r.score, r.medal); rows.push(['Daily best', d.best]); }
+    persist();
     $('d-medal').textContent = `Medal: ${r.medal.toUpperCase()}  ·  Best: ${rec.best}`;
     $('d-credits').textContent = `+${credits} ${t('debrief.credits')}  (${t('debrief.balance')} ${save.credits})`;
   } else {

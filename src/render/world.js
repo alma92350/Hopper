@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mulberry32 } from '../core/noise.js';
+import { mulberry32, makeNoise2D, fbm } from '../core/noise.js';
 
 // Builds the static scene for a world: terrain, rocks, pads, sky.
 export function buildWorld(scene, world, terrain, pads) {
@@ -22,11 +22,10 @@ export function buildWorld(scene, world, terrain, pads) {
     g.computeVertexNormals();
     return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
   };
-  scene.add(mesh(3200, 320, 0));
-  scene.add(mesh(40000, 160, -1.5));
+  if (!terrain.gas) { scene.add(mesh(3200, 320, 0)); scene.add(mesh(40000, 160, -1.5)); }
 
   // Boulders: give the eye something to judge speed and height against.
-  const N = 2500;
+  const N = terrain.gas ? 0 : 2500;
   const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x6e6a63, flatShading: true }), N);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), t = new THREE.Vector3();
   let n = 0;
@@ -71,6 +70,27 @@ export function buildWorld(scene, world, terrain, pads) {
     }));
     water.position.y = terrain.seaLevel;
     scene.add(water);
+  }
+
+  // Gas giant: stacked translucent cloud decks give height cues; there is no ground at all
+  const clouds = [];
+  if (world.clouds) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const cx = cv.getContext('2d'), img = cx.createImageData(256, 256), nz = makeNoise2D(world.terrain.seed + 3);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+      const v = fbm(nz, x / 40, y / 40, 4) * 0.5 + 0.5, a = Math.max(0, Math.min(1, (v - 0.35) * 2.2));
+      const k = (y * 256 + x) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = 255; img.data[k + 3] = a * 255;
+    }
+    cx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10);
+    world.clouds.levels.forEach((y, i) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ map: tex, color: world.clouds.colors[i % world.clouds.colors.length], transparent: true, opacity: 0.55 + 0.12 * i, depthWrite: false, fog: true }));
+      m.position.y = y; scene.add(m); clouds.push(m);
+    });
+    // opaque deep haze far below: the dark you fall into
+    const deep = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: world.sky.top, fog: true }));
+    deep.position.y = world.crushDepth ?? -400; scene.add(deep);
   }
 
   // Pads
@@ -150,7 +170,7 @@ export function buildWorld(scene, world, terrain, pads) {
   const amb = world.ambient;
   const hemi = new THREE.HemisphereLight(new THREE.Color(amb.sky), new THREE.Color(amb.ground), amb.intensity);
   scene.add(sun, hemi);
-  return { padObjs, sky, spin: world.sky.spin || 0, water, hemi, baseAmbient: amb.intensity };
+  return { padObjs, clouds, sky, spin: world.sky.spin || 0, water, hemi, baseAmbient: amb.intensity };
 }
 
 // Ballistic dust kicked up by the engine plume (airless: no drag, just gravity).
@@ -175,7 +195,8 @@ export class Dust {
   update(dt, flight, terrain) {
     const g = flight.gravity, a = flight.agl, drag = Math.exp(-dt * 1.2 * Math.min(1, flight.density() * 4));
     const power = flight.throttle * (flight.world.throttleCap ?? 1); // actual engine output 0..1
-    if (!flight.crashed && power > 0.02 && a < 30) {
+    const hasGround = !terrain.gas || terrain.platformAt(flight.pos.x, flight.pos.z) !== null;
+    if (!flight.crashed && hasGround && power > 0.02 && a < 30) {
       const rate = 260 * power * (1 - a / 30);
       for (let k = Math.random() < (rate * dt) % 1 ? 1 : 0, c = Math.floor(rate * dt) + k; c > 0; c--) this.spawn(flight, terrain);
     }

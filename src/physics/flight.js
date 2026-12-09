@@ -66,7 +66,10 @@ export class Flight {
   get mass() { return this.hopper.dryMass + this.fuel + this.payload; }
   get gravity() { return this.world.gravity; }
   get ground() { return this.terrain.surfaceAt ? this.terrain.surfaceAt(this.pos.x, this.pos.z) : this.terrain.heightAt(this.pos.x, this.pos.z); }
-  get agl() { return this.pos.y - this.hopper.legHeight - this.ground; }
+  get agl() {
+    if (this.terrain.gas) { const pl = this.terrain.platformAt(this.pos.x, this.pos.z); return this.pos.y - this.hopper.legHeight - (pl ?? 0); }
+    return this.pos.y - this.hopper.legHeight - this.ground;
+  }
   get hSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
   get tilt() { return Math.acos(clamp(_up.set(0, 1, 0).applyQuaternion(this.q).y, -1, 1)); }
   // Some worlds (e.g. the asteroid) cap the throttle so gentle hovering is possible.
@@ -75,6 +78,8 @@ export class Flight {
 
   density() {
     const a = this.world.atmosphere;
+    // gas giants have no ground: density follows altitude above the cloud-deck datum (and grows below it)
+    if (this.terrain.gas) return a.surfaceDensity * Math.exp(-this.pos.y / a.scaleHeight);
     return a.surfaceDensity * Math.exp(-Math.max(0, this.agl) / a.scaleHeight);
   }
 
@@ -123,6 +128,7 @@ export class Flight {
       }
     }
 
+    if (this.world.crushDepth !== undefined && this.pos.y < this.world.crushDepth) { this.crash('crush', { vV: 0, vH: this.hSpeed, tilt: this.tilt }); return; }
     this.updateAttitude(dt, input);
 
     // --- translation ---
@@ -134,17 +140,21 @@ export class Flight {
       const s = (-0.5 * rho * h.cd * h.area * Math.hypot(rx, ry, rz)) / mass;
       ax += s * rx; ay += s * ry; az += s * rz;
     }
-    if (h.buoyancy && this.world.atmosphere.surfaceDensity > 0) {
-      // envelope lift scales with air density, capped so the hull can never float away
-      const lift = Math.min(h.buoyancy * (rho / this.world.atmosphere.surfaceDensity), 0.9) * h.dryMass * g;
-      ay += lift / mass;
-    }
+    ay += this.buoyAccel();
     if (this.extraAccel) ay += this.extraAccel(this.pos, this.time);
     this.vel.x += ax * dt; this.vel.y += ay * dt; this.vel.z += az * dt;
     this.pos.addScaledVector(this.vel, dt);
 
     this.collide();
   }
+
+  // Envelope lift scales with air density, capped so the hull can never float away.
+  get lift() {
+    const h = this.hopper, d0 = this.world.atmosphere.surfaceDensity;
+    if (!h.buoyancy || !(d0 > 0)) return 0;
+    return Math.min(h.buoyancy * (this.density() / d0), 0.9) * h.dryMass * this.gravity;
+  }
+  buoyAccel() { return this.lift / this.mass; }
 
   // Resting on a low-friction surface (ice): slide downhill, bleed speed off slowly.
   slide(dt) {

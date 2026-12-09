@@ -64,7 +64,7 @@ export class Mission {
         this.message = this.distanceToTarget(flight.pos) <= this.goal.r
           ? '' : 'Touchdown off the pad: hop to the marker';
       } else if (ev.type === 'crash') {
-        this.fail(ev.reason === 'tilt' ? 'The hopper tipped over.' : ev.reason === 'water' ? 'Splashdown: the hopper sank. Land on a pad, not the sea.' : 'Impact too fast: the hopper was destroyed.');
+        this.fail(ev.reason === 'tilt' ? 'The hopper tipped over.' : ev.reason === 'crush' ? 'Crushed: you sank below the pressure limit. Stay above the clouds.' : ev.reason === 'water' ? 'Splashdown: the hopper sank. Land on a pad, not the sea.' : 'Impact too fast: the hopper was destroyed.');
       } else if (ev.type === 'fuelEmpty') {
         this.message = 'OUT OF FUEL';
       }

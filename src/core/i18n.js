@@ -3,7 +3,7 @@
 export const EN = {
   'menu.missions': 'MISSIONS', 'menu.hangar': 'HANGAR', 'menu.settings': 'SETTINGS',
   'menu.loading': 'LOADING...', 'menu.launch': 'LAUNCH', 'menu.locked': 'LOCKED', 'menu.pickHopper': 'PICK A HOPPER',
-  'menu.needs': 'needs', 'hangar.buy': 'BUY', 'hangar.max': 'max',
+  'menu.needs': 'needs', 'menu.daily': 'DAILY CHALLENGE', 'menu.dailyBlurb': 'same mission and weather for everyone, today', 'hangar.buy': 'BUY', 'hangar.max': 'max',
   'pause.title': 'PAUSED', 'pause.resume': 'RESUME', 'pause.quit': 'ABORT TO MENU',
   'debrief.fail': 'MISSION FAILED', 'debrief.win': 'TOUCHDOWN', 'debrief.tut': 'FLIGHT SCHOOL COMPLETE',
   'debrief.again': 'FLY AGAIN', 'debrief.menu': 'MENU', 'debrief.credits': 'credits', 'debrief.balance': 'balance',
