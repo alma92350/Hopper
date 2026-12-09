@@ -36,6 +36,9 @@ jobs:
           touch _site/.nojekyll
           # stamp the short commit SHA as the version shown on the title screen
           sed -i "s|<title>Hopper</title>|<title>Hopper</title>\n  <meta name=\"version\" content=\"${GITHUB_SHA::7}\">|" _site/index.html
+          # cache-bust every module import (vendor/ is left alone so Three.js stays a single instance)
+          export V=${GITHUB_SHA::7}
+          find _site/src -name '*.js' -exec perl -pi -e 's{(from\s+\x27\.[^\x27]*\.js)\x27}{$1?v=$ENV{V}\x27}g unless m{vendor/}' {} +
           # cache-bust the entry module and stylesheet
           sed -i "s|./src/main.js|./src/main.js?v=${GITHUB_SHA::7}|; s|./src/style.css|./src/style.css?v=${GITHUB_SHA::7}|" _site/index.html
 

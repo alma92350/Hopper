@@ -15,7 +15,8 @@ const canvas = $('game');
 const gl = canvas.getContext('webgl2');
 if (!gl) { $('nogl').hidden = false; throw new Error('WebGL2 unavailable'); }
 
-const json = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); });
+const V = new URL(import.meta.url).search; // ?v=<sha> on the deployed site, empty locally
+const json = (p) => fetch(p + V).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); });
 const [world, hopper, difficulties, missionDef] = await Promise.all([
   json('./data/worlds/moon.json'), json('./data/hoppers/scout.json'),
   json('./data/difficulty.json'), json('./data/missions/moon-01.json'),
