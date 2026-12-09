@@ -105,3 +105,43 @@ body.touch #adi { display: none; }
 body.touch #panel { bottom: auto; top: 64px; left: 8px; transform: scale(.78); transform-origin: top left; }
 body.touch #radio { top: auto; bottom: 240px; left: 16px; }
 body.touch #tgt { right: 110px; }
+
+/* ---- small screens ---- */
+.screen { overflow-x: hidden; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.screen > * { max-width: 100%; box-sizing: border-box; }
+.tab { min-width: 0; }
+.hcard, .card { box-sizing: border-box; width: 100%; }
+@media (max-width: 700px) {
+  .screen { padding: 10px; gap: 8px; }
+  .screen h1 { letter-spacing: .25em; padding-left: .25em; }
+  nav#tabs { flex-wrap: wrap; gap: 4px; }
+  nav#tabs button, .choices button { padding: 9px 12px; letter-spacing: .1em; margin: 4px 2px 0; }
+  .choices.wrap { gap: 6px; }
+  .mcard { padding: 8px 10px; letter-spacing: .03em; }
+  .card { padding: 14px; }
+  .srow { width: 100%; flex-wrap: wrap; gap: 4px 12px; }
+  .srow > span:first-child, .srow > label:first-child { flex: 1 1 100%; }
+  .srow .ctl { flex: 1 1 100%; min-width: 0; }
+  .keygrid { width: 100%; grid-template-columns: 1fr 100px; }
+  .hcard { padding: 10px; }
+  .hcard .choices { gap: 4px; }
+  .keys { display: none; }
+  #tab-missions .card { order: -1; position: sticky; top: 0; z-index: 2; background: rgba(4, 12, 9, .96); }
+  #m-brief { font-size: .85rem; margin: 4px 0; }
+}
+/* landscape phones: list on the left, selected mission on the right */
+@media (max-height: 520px) and (min-width: 700px) {
+  .screen { gap: 6px; padding-top: 8px; }
+  .screen h1 { font-size: 1.6rem; }
+  .sub { display: none; }
+  #tab-missions { flex-direction: row; align-items: flex-start; max-width: 100%; gap: 14px; }
+  #tab-missions #m-list { flex: 1 1 55%; min-width: 0; }
+  #tab-missions .card { flex: 1 1 40%; position: sticky; top: 0; align-self: flex-start; padding: 12px; }
+  #m-brief { font-size: .8rem; margin: 4px 0; }
+  .keys { display: none; }
+}
+@media (max-height: 520px) and (min-width: 700px) {
+  #tab-missions .card { max-height: calc(100vh - 16px); overflow-y: auto; }
+  #tab-missions .card h2 { font-size: 1.1rem; margin-bottom: 2px; }
+  #launch { position: sticky; bottom: 0; box-shadow: 0 0 0 6px rgba(4, 12, 9, .96); }
+}

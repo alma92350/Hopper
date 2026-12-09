@@ -37,6 +37,8 @@ export function createMenus(app) {
   }
 
   // ---------------- missions ----------------
+  // on narrow screens the selected-mission card sits above the list: bring it into view
+  const toTop = () => { if (matchMedia('(max-width: 700px)').matches) document.getElementById('menu').scrollTo({ top: 0, behavior: 'smooth' }); };
   async function renderMissions() {
     const me = ++seq, def = selected;
     const list = $('m-list'); list.innerHTML = '';
@@ -45,7 +47,7 @@ export function createMenus(app) {
       const rec = app.save.daily?.[daily.key];
       const b = el('button', 'ghost mcard daily' + (app.dailyActive && selected === daily.def ? ' sel' : ''),
         `★ ${app.t('menu.daily')}: ${loc(daily.def, 'title').toUpperCase()}<small>${rec ? `best today ${rec.best}${MEDAL[rec.medal]}` : app.t('menu.dailyBlurb')}</small>`);
-      b.onclick = () => { selected = daily.def; hopperPick = null; app.dailyActive = daily; app.sound()?.click(); renderMissions(); };
+      b.onclick = () => { selected = daily.def; hopperPick = null; toTop(); app.dailyActive = daily; app.sound()?.click(); renderMissions(); };
       list.append(b);
     }
     const groups = new Map();
@@ -57,7 +59,7 @@ export function createMenus(app) {
         const r = app.save.missions[m.id], open = P.isUnlocked(m, app.save);
         const b = el('button', 'ghost mcard' + (m === def ? ' sel' : '') + (open ? '' : ' locked'),
           `${open ? '' : '🔒 '}${loc(m, 'title').toUpperCase()}<small>${open ? (r ? `best ${r.best}${MEDAL[r.medal]}` : m.type.replace('_', ' ')) : `${app.t('menu.needs')} ${loc(app.missionById[m.unlock.mission], 'title')} (${m.unlock.medal})`}</small>`);
-        b.onclick = () => { selected = m; hopperPick = null; app.dailyActive = null; app.sound()?.click(); renderMissions(); };
+        b.onclick = () => { selected = m; hopperPick = null; app.dailyActive = null; toTop(); app.sound()?.click(); renderMissions(); };
         row.append(b);
       }
       list.append(row);
