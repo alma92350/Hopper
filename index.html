@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hopper</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="fps">-- fps</div>
+    <div id="readout"></div>
+  </div>
+  <div id="start">
+    <h1>HOPPER</h1>
+    <p>M0 skeleton &middot; <span id="ver">dev</span></p>
+    <p><b>Click</b> to fly</p>
+    <p class="keys">W/S pitch &middot; A/D roll &middot; Q/E yaw &middot; Space/Shift up/down &middot; mouse look</p>
+  </div>
+  <div id="nogl" hidden>WebGL2 is required to run Hopper.</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: ui-monospace, Menlo, Consolas, monospace; color: #9fffc8; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { position: fixed; top: 8px; left: 12px; pointer-events: none; text-shadow: 0 0 4px #000; }
+#readout { white-space: pre; opacity: .85; }
+#start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.55); cursor: pointer; text-align: center; }
+#start h1 { font-size: 4rem; letter-spacing: .4em; margin: 0 0 .5rem; }
+#start .keys { opacity: .7; font-size: .85rem; }
+#nogl { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #200; color: #fff; }
+[hidden] { display: none !important; }
