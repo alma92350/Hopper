@@ -89,3 +89,13 @@ test('music: scales produce rising, in-range frequencies for every world', () =>
     assert.ok(f[0] >= mu.root * 0.99 && m.freq(mu.root, mu.scale, 0, 2) === mu.root * 4);
   }
 });
+
+test('touch input merges with keyboard: strongest axis wins, buttons OR together', () => {
+  const c = new Controls();
+  c.touch = { roll: 0.6, pitch: -0.4, yaw: 0, thrust: 1, full: false, cut: true };
+  let s = c.state;
+  assert.equal(s.roll, 0.6); assert.equal(s.pitch, -0.4); assert.equal(s.thrust, 1); assert.equal(s.cut, true);
+  listeners.keydown.forEach((fn) => fn({ code: DEFAULT_KEYS.rollLeft, preventDefault() {}, repeat: false }));
+  s = c.state; assert.equal(s.roll, -1, 'keyboard full deflection beats a partial touch');
+  listeners.keyup.forEach((fn) => fn({ code: DEFAULT_KEYS.rollLeft }));
+});

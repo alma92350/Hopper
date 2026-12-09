@@ -47,6 +47,10 @@ The top card of the mission list is the **Daily Challenge**: one unlocked missio
 
 Space/Shift throttle up/down, Z full, X cut, W/S pitch, A/D roll, Q/E yaw, F cycle flight assist, R restart, M mute, Esc pause.
 
+### Touch controls
+
+On touch devices (or with `?touch` in the URL) an on-screen layout appears during flight: left stick = roll/pitch, right strip = throttle (drag up/down; it holds when you let go), buttons for yaw, FULL, CUT, assist and pause. Landscape is recommended.
+
 ## Settings & accessibility
 
 Settings tab: master/music volume, FOV, HUD opacity, graphics quality (Auto adapts render resolution to keep ~60 fps),

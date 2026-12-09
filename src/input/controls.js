@@ -16,6 +16,7 @@ export class Controls {
     this.handlers = new Map();
     this.padPrev = [];
     this.capturing = null;
+    this.touch = null; // filled in by createTouch()
     this.setBindings(keys);
     addEventListener('keydown', (e) => {
       if (this.capturing) { e.preventDefault(); const cb = this.capturing; this.capturing = null; cb(e.code); return; }
@@ -63,9 +64,14 @@ export class Controls {
       pitch: this.axis('pitchDown', 'pitchUp'), roll: this.axis('rollRight', 'rollLeft'), yaw: this.axis('yawLeft', 'yawRight'),
       thrust: this.axis('throttleUp', 'throttleDown'), full: this.held('full'), cut: this.held('cut'),
     };
+    const pick = (a, b) => (Math.abs(b) > Math.abs(a) ? b : a);
+    const t = this.touch;
+    if (t) {
+      k.roll = pick(k.roll, t.roll); k.pitch = pick(k.pitch, t.pitch); k.yaw = pick(k.yaw, t.yaw); k.thrust = pick(k.thrust, t.thrust);
+      k.full = k.full || t.full; k.cut = k.cut || t.cut;
+    }
     const p = this.pad();
     if (p) {
-      const pick = (a, b) => (Math.abs(b) > Math.abs(a) ? b : a);
       k.roll = pick(k.roll, dead(p.axes[0] || 0));
       k.pitch = pick(k.pitch, -dead(p.axes[1] || 0));   // stick forward = nose down
       k.yaw = pick(k.yaw, -dead(p.axes[2] || 0));       // right stick right = yaw right

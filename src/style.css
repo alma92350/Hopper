@@ -84,3 +84,24 @@ body[data-rm] #flash { display: none; }
 .tab h3 { margin: 14px 0 2px; font-size: .8rem; letter-spacing: .3em; opacity: .7; }
 .keygrid { display: grid; grid-template-columns: 1fr 120px; gap: 4px 14px; width: min(420px, 90vw); text-align: left; align-items: center; }
 .keybtn { padding: 4px 8px; margin: 0; letter-spacing: 0; }
+
+/* ---- touch controls (shown on coarse-pointer devices, or with ?touch) ---- */
+.tc { position: fixed; inset: 0; pointer-events: none; z-index: 20; user-select: none; -webkit-user-select: none; touch-action: none; }
+.tc[hidden] { display: none; }
+.tc > * { pointer-events: auto; touch-action: none; }
+.tc-stick { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: 22px; width: 150px; height: 150px; border-radius: 50%; border: 2px solid #2c6e57; background: rgba(10, 30, 24, .35); display: grid; place-items: center; }
+.tc-stick i { width: 62px; height: 62px; border-radius: 50%; background: rgba(120, 255, 200, .35); border: 2px solid #7fffc8; }
+.tc-thr { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: 22px; width: 84px; height: 190px; border-radius: 42px; border: 2px solid #2c6e57; background: rgba(10, 30, 24, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .7rem; color: #9fe8c8; }
+.tc-thr i { width: 56px; height: 56px; border-radius: 50%; background: rgba(120, 255, 200, .35); border: 2px solid #7fffc8; margin-top: 6px; }
+.tc-btn { position: absolute; min-width: 62px; height: 46px; padding: 0 10px; border-radius: 23px; border: 2px solid #2c6e57; background: rgba(10, 30, 24, .45); color: #bff5dc; display: grid; place-items: center; font: 600 .8rem system-ui, sans-serif; letter-spacing: .06em; }
+.tc-btn.on { background: rgba(120, 255, 200, .4); }
+.tc-btn.yl { left: 190px; bottom: 30px; min-width: 52px; font-size: 1.4rem; }
+.tc-btn.yr { left: 252px; bottom: 30px; min-width: 52px; font-size: 1.4rem; }
+.tc-btn.full { right: 120px; bottom: 120px; }
+.tc-btn.cut { right: 120px; bottom: 62px; }
+.tc-btn.assist { right: 14px; top: 56px; }
+.tc-btn.pause { right: 14px; top: 8px; }
+body.touch #adi { display: none; }
+body.touch #panel { bottom: auto; top: 64px; left: 8px; transform: scale(.78); transform-origin: top left; }
+body.touch #radio { top: auto; bottom: 240px; left: 16px; }
+body.touch #tgt { right: 110px; }

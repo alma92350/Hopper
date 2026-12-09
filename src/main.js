@@ -10,6 +10,7 @@ import { createMenus } from './ui/menus.js';
 import { Sound } from './audio/engine.js';
 import { Rain, Lightning, GeyserView } from './render/weather.js';
 import { SkyFx } from './render/fx.js';
+import { createTouch, isTouchDevice } from './input/touch.js';
 import { createGeysers } from './game/geysers.js';
 import { Events, buildEvents, hashSeed } from './game/events.js';
 import * as P from './game/progression.js';
@@ -81,7 +82,9 @@ async function loadMission(def) {
 // ---- state ----
 const save = store.load();
 const S = save.settings;
+let touch = null;
 const controls = new Controls(S.keys);
+if (isTouchDevice() || new URLSearchParams(location.search).has('touch')) { touch = createTouch(controls); touch.enable(); }
 const persist = () => store.save(save);
 let sound = null, music = null;
 let flight, mission, events, hopperUsed, diffKey, runCount = 0;
@@ -96,6 +99,7 @@ function showScreen(name) {
   $('debrief').hidden = name !== 'debrief';
   hud.show(name === 'flying' || name === 'paused');
   $('cockpit').hidden = name === 'menu';
+  touch?.show(name === 'flying');
 }
 function gesture() {
   if (!sound) { sound = new Sound(); music = new Music(sound); applyAll(); music.setWorld(ctx?.world.music); }
