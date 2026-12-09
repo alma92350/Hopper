@@ -11,6 +11,8 @@ import { Sound } from './audio/engine.js';
 import { Rain, Lightning, GeyserView } from './render/weather.js';
 import { SkyFx } from './render/fx.js';
 import { createTouch, isTouchDevice } from './input/touch.js';
+import { Recorder, GhostTrack, loadGhost, saveGhost } from './game/ghost.js';
+import { createGhostMesh } from './render/ghost.js';
 import { createGeysers } from './game/geysers.js';
 import { Events, buildEvents, hashSeed } from './game/events.js';
 import * as P from './game/progression.js';
@@ -89,6 +91,8 @@ const persist = () => store.save(save);
 let sound = null, music = null;
 let flight, mission, events, hopperUsed, diffKey, runCount = 0;
 let dailyRun = null;
+let recorder = null, ghostTrack = null, ghostMesh = null, ghostPrev = null;
+const _gp = new THREE.Vector3(), _gq = new THREE.Quaternion();
 let screen = 'menu'; // menu | flying | paused | debrief
 let lastStep = 0, prevGeyser = null, last = performance.now(), acc = 0;
 
@@ -152,7 +156,13 @@ function startMission(def, hopperId, key, seedOverride, daily = null) {
   runCount++;
   events = new Events(buildEvents({ world, difficulty: diff, seed: seedOverride ?? hashSeed(`${def.id}:${runCount}`), duration: def.par.time * 2.5 }));
   lastStep = 0; prevGeyser = null; acc = 0;
-  window.__hopper = { flight, mission, terrain, geysers: ctx.geysers, events };
+  // replay ghost: your best recorded run of this mission (not for generated or daily runs)
+  if (ghostMesh) { ghostMesh.parent?.remove(ghostMesh); ghostMesh = null; }
+  recorder = new Recorder();
+  ghostPrev = def.generated || daily ? null : loadGhost(def.id);
+  ghostTrack = ghostPrev ? new GhostTrack(ghostPrev) : null;
+  if (ghostTrack) { ghostMesh = createGhostMesh(hopperUsed); ctx.scene.add(ghostMesh); }
+  window.__hopper = { flight, mission, terrain, geysers: ctx.geysers, events, get ghost() { return ghostMesh; } };
   showScreen('flying');
 }
 const relaunch = () => { gesture(); startMission(ctx.def, hopperUsed.id, diffKey, dailyRun?.seed, dailyRun); };
@@ -197,6 +207,13 @@ function debrief() {
       ...(r.parts.accuracy ? [['Accuracy bonus', r.parts.accuracy]] : []), ...(r.parts.cargo ? [['Cargo bonus', r.parts.cargo]] : []),
       [`Difficulty ×${r.multiplier}`, ''], ['SCORE', r.score]);
     // generated contracts are not stored in the save (one per seed); they pay half credits so they cannot be farmed
+    // replay ghost: keep the best-scoring run of each mission
+    if (!def.generated && !dailyRun) {
+      const run = recorder.result({ score: r.score, hopper: hopperUsed.id, diff: diffKey });
+      const beat = !ghostPrev || r.score > ghostPrev.score;
+      if (ghostPrev) rows.push(['Ghost run', `${ghostPrev.time.toFixed(0)} s · ${ghostPrev.score}${beat ? '  (beaten!)' : ''}`]);
+      if (beat && saveGhost(def.id, run)) rows.push(['New ghost saved', '']);
+    }
     const { rec, previousMedal } = def.generated ? { rec: { best: r.score }, previousMedal: 'none' } : store.recordResult(save, def.id, diffKey, r.score, r.medal);
     const credits = def.generated ? Math.round(P.creditsFor(r.score, r.medal, 'none') / 2) : P.creditsFor(r.score, r.medal, previousMedal);
     save.credits += credits;
@@ -232,6 +249,7 @@ function frame(now) {
     let n = 0;
     while (acc >= STEP && n++ < 20) {
       flight.step(STEP, input);
+      recorder.step(flight, STEP);
       for (const sp of events.update(flight)) {
         if (sp.type === 'meteor') ctx.fx.meteor(camera.position); else { ctx.fx.ufo(camera.position); sound?.hiss(); }
       }
@@ -244,6 +262,11 @@ function frame(now) {
     }
     ctx.dust.update(dt, flight, ctx.terrain);
     ctx.fx.update(dt);
+    if (ghostMesh) {
+      const on = S.showGhost !== false && ghostTrack.at(recorder.t, _gp, _gq);
+      ghostMesh.visible = !!on && _gp.distanceTo(flight.pos) > 4;
+      if (on) { ghostMesh.position.copy(_gp); ghostMesh.quaternion.copy(_gq); }
+    }
     const air = Math.hypot(flight.vel.x - flight.windX, flight.vel.y, flight.vel.z - flight.windZ);
     sound?.update(flight.throttle, Math.abs(input.pitch) + Math.abs(input.roll) + Math.abs(input.yaw), flight.density(), dt, air);
   }

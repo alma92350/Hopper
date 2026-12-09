@@ -1,5 +1,6 @@
 import { dailyPick } from '../game/daily.js';
 import { generateMission, randomSeed } from '../game/generator.js';
+import { loadGhost } from '../game/ghost.js';
 import * as P from '../game/progression.js';
 import { loc } from '../core/i18n.js';
 
@@ -90,7 +91,7 @@ export function createMenus(app) {
     $('m-title').textContent = loc(def, 'title').toUpperCase();
     $('m-brief').textContent = loc(def, 'briefing');
     const rec = app.save.missions[def.id];
-    $('m-meta').textContent = `${c.world.name} · g ${c.world.gravity} m/s²` + (c.world.atmosphere.surfaceDensity ? ' · atmosphere' : ' · vacuum') + (rec ? ` · best ${rec.best}${MEDAL[rec.medal]}` : '');
+    $('m-meta').textContent = `${c.world.name} · g ${c.world.gravity} m/s²` + (c.world.atmosphere.surfaceDensity ? ' · atmosphere' : ' · vacuum') + (rec ? ` · best ${rec.best}${MEDAL[rec.medal]}` : '') + (!def.generated && loadGhost(def.id) ? ' · ghost saved' : '');
 
     // hopper picker
     const hp = $('m-hopper'); hp.innerHTML = '';

@@ -39,6 +39,10 @@ hoppers and upgrades in the Hangar. Every mission comes with a free loaner hoppe
 any mission they are physically able to. Difficulty tiers: Cadet, Pilot, Veteran, Ace. Random events
 (gusts, engine faults, radio chatter, meteors, the odd UFO) are seeded and always telegraphed.
 
+### Replay ghost
+
+Your best-scoring run of each mission is recorded (5 samples per second) and flown again as a translucent blue hopper next time, so you can race yourself. It is stored under its own `localStorage` key (`hopper.ghosts.v1`), is skipped for random contracts and the daily challenge, and can be hidden in Settings. The debrief shows the ghost's time and score and tells you when you beat it.
+
 ### Random contracts
 
 The **Random Contract** chips at the top of the mission list generate a fresh mission for a chosen world (or any unlocked one): safe landing, precision landing or cargo run, with pads, distance, par time and a loaner hopper picked from a random seed (`src/game/generator.js`). Difficulty tier follows the difficulty you have selected. Generated contracts are not saved and pay half credits. Tests check that every generated mission is deterministic, in bounds, flyable by its loaner on all difficulties and winnable.

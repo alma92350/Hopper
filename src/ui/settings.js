@@ -40,6 +40,7 @@ export function settingsPanel({ app, controls, apply, rerender }) {
     row(t('set.fps'), toggle('showFps'));
     box.append(el('h3', '', t('set.access')));
     row(t('set.motion'), toggle('reducedMotion'));
+    row(t('set.ghost'), toggle('showGhost'));
     row(t('set.cb'), toggle('colorblind'));
     row(t('set.unlock'), toggle('unlockAll'));
     row(t('set.lang'), select('lang', [['en', 'English'], ['fr', 'Français']]));

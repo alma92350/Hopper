@@ -1,7 +1,7 @@
 const KEY = 'hopper.save.v1'; // key kept stable; the payload is versioned and migrated
 export const DEFAULT_SETTINGS = {
   difficulty: 'cadet', master: 0.7, music: 0.5, fov: 75, hudOpacity: 1, reducedMotion: false, colorblind: false,
-  unlockAll: false, quality: 'auto', lang: 'en', keys: {},
+  unlockAll: false, showGhost: true, quality: 'auto', lang: 'en', keys: {},
 };
 const blank = () => ({ version: 2, settings: { ...DEFAULT_SETTINGS }, missions: {}, credits: 0, owned: ['scout'], upgrades: {}, hopper: {}, daily: {} });
 

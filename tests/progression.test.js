@@ -169,3 +169,28 @@ test('generated missions are deterministic, in bounds and flyable by their loane
   assert.equal(types.size, 3, 'all mission types appear');
   assert.ok(n > 800);
 });
+
+test('replay ghost: recording interpolates, stores the best run only, and respects size limits', async () => {
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
+  const G = await import('../src/game/ghost.js');
+  const { Vector3, Quaternion } = await import('../vendor/three/three.module.js');
+  const f = { pos: new Vector3(), q: new Quaternion() };
+  const rec = new G.Recorder();
+  for (let i = 0; i < 600; i++) { f.pos.set(i * 0.1, 10, -i * 0.05); rec.step(f, 1 / 120); }   // 5 s
+  const run = rec.result({ score: 900, hopper: 'scout' });
+  assert.ok(run.d.length / 7 >= 25 && run.d.length / 7 <= 27, `samples ${run.d.length / 7}`);
+  const track = new G.GhostTrack(run), p = new Vector3(), q = new Quaternion();
+  assert.ok(track.at(2.5, p, q));
+  assert.ok(Math.abs(p.x - 30) < 1 && Math.abs(p.y - 10) < 0.1, `${p.x} ${p.y}`);
+  assert.ok(track.at(99, p, q), 'past the end holds the last pose');
+  assert.equal(G.saveGhost('m1', run), true);
+  assert.equal(G.saveGhost('m1', { ...run, score: 800 }), false, 'worse run does not replace');
+  assert.equal(G.saveGhost('m1', { ...run, score: 1200 }), true);
+  assert.equal(G.loadGhost('m1').score, 1200);
+  assert.equal(G.loadGhost('nope'), null);
+  const huge = { ...run, d: new Array(30000).fill(123456) };
+  assert.equal(G.saveGhost('m2', huge), false, 'oversized ghost refused');
+  const r2 = new G.Recorder(); r2.full = true; assert.equal(r2.result({}), null);
+  store['hopper.ghosts.v1'] = '{not json'; assert.equal(G.loadGhost('m1'), null, 'corrupt storage is tolerated');
+});
