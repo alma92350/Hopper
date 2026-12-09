@@ -41,6 +41,13 @@ any mission they are physically able to. Difficulty tiers: Cadet, Pilot, Veteran
 
 Space/Shift throttle up/down, Z full, X cut, W/S pitch, A/D roll, Q/E yaw, F cycle flight assist, R restart, M mute, Esc pause.
 
+## Settings & accessibility
+
+Settings tab: master/music volume, FOV, HUD opacity, graphics quality (Auto adapts render resolution to keep ~60 fps),
+FPS counter, reduced motion (no shake or lightning flashes), colour-blind-safe HUD, unlock-all, language (English/French),
+full key remapping, gamepad (left stick tilt, right stick yaw, triggers throttle, A full, B cut, Y assist, Start pause),
+and save export/import/reset.
+
 ## Tests
 
 ```bash

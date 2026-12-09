@@ -37,5 +37,11 @@
   "unlock": {
     "mission": "ast-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Transport de minerai",
+      "briefing": "Récupérez 600 kg de minerai sur le pad bleu et livrez-les au pad vert de l’autre côté. Avec cette gravité la cargaison ne pèse presque rien, mais sa masse demande quand même de la poussée pour accélérer et freiner."
+    }
   }
 }

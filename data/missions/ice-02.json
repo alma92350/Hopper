@@ -29,5 +29,11 @@
   "unlock": {
     "mission": "ice-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Course de geysers",
+      "briefing": "Des geysers entrent en éruption sur la plaine selon un cycle. La vapeur apparaît 4 secondes avant, puis une colonne de glace projette tout ce qu’elle contient vers le haut pendant 5 secondes. Contournez les panaches ou chronométrez votre traversée."
+    }
   }
 }

@@ -29,5 +29,11 @@
   "unlock": {
     "mission": "ast-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Pente glissante",
+      "briefing": "Posez-vous sur le petit pad à 530 m. La glace n’a presque aucun frottement : si vous touchez le sol avec une vitesse latérale, vous glissez, et la mission n’est terminée que lorsque vous restez immobile deux secondes sur le pad. Annulez votre dérive avant de vous poser."
+    }
   }
 }

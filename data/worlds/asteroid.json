@@ -56,5 +56,9 @@
   },
   "dust": {
     "color": "#a8a29a"
+  },
+  "music": {
+    "root": 49,
+    "scale": "phrygian"
   }
 }

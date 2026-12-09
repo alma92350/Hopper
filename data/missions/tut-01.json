@@ -67,5 +67,11 @@
     "bronze": 800,
     "silver": 1300,
     "gold": 1800
+  },
+  "i18n": {
+    "fr": {
+      "title": "École de pilotage",
+      "briefing": "Un premier vol guidé sur la Lune : gaz, vol stationnaire, virages, inclinaison pour avancer, freinage et atterrissage. Suivez les instructions en haut de l’écran. Cadet est recommandé et vous avez du carburant en plus."
+    }
   }
 }

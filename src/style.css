@@ -73,3 +73,14 @@ nav#tabs { margin: 0; }
 .hcard button.up { padding: 6px 10px; font-size: .75rem; letter-spacing: .05em; text-align: left; }
 .hcard button.up small { display: block; opacity: .75; font-weight: 400; }
 #d-credits { color: #ffd98a; }
+
+#fps { position: fixed; bottom: 6px; left: 8px; z-index: 6; font-size: .7rem; opacity: .6; }
+body[data-cb] { --fg: #7fd4ff; --warn: #ffd23f; --bad: #ff6ec7; }
+body[data-rm] #flash { display: none; }
+.srow { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: min(560px, 90vw); padding: 4px 0; text-align: left; }
+.srow .ctl { display: flex; gap: 10px; align-items: center; min-width: 220px; }
+.srow input[type=range] { flex: 1; accent-color: var(--fg); }
+.srow select { background: #07110d; color: var(--fg); border: 1px solid var(--fg); padding: 4px; font: inherit; }
+.tab h3 { margin: 14px 0 2px; font-size: .8rem; letter-spacing: .3em; opacity: .7; }
+.keygrid { display: grid; grid-template-columns: 1fr 120px; gap: 4px 14px; width: min(420px, 90vw); text-align: left; align-items: center; }
+.keybtn { padding: 4px 8px; margin: 0; letter-spacing: 0; }

@@ -28,5 +28,11 @@
   "unlock": {
     "mission": "mars-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Saut d’île en île",
+      "briefing": "Franchissez 590 m de mer ouverte jusqu’à l’île suivante. Le hopper ne flotte pas : toucher l’eau met fin à la mission. Pluie, vent et brume font perdre les pads de vue : suivez le repère."
+    }
   }
 }

@@ -52,5 +52,9 @@
   },
   "dust": {
     "color": "#eef6ff"
+  },
+  "music": {
+    "root": 61.7,
+    "scale": "pent"
   }
 }

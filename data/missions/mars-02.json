@@ -37,5 +37,11 @@
   "unlock": {
     "mission": "mars-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Convoi poussiéreux",
+      "briefing": "Pilotez le Cargo Mule jusqu’au pad bleu et attendez le chargement de 500 kg d’échantillons, puis livrez-les au pad vert de la base lointaine. La masse supplémentaire le rend plus lent à tourner et plus gourmand : planifiez vos poussées."
+    }
   }
 }

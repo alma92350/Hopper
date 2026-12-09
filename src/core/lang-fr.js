@@ -1,0 +1,20 @@
+import { registerLang } from './i18n.js';
+registerLang('fr', {
+  'menu.missions': 'MISSIONS', 'menu.hangar': 'HANGAR', 'menu.settings': 'RÉGLAGES',
+  'menu.loading': 'CHARGEMENT...', 'menu.launch': 'DÉCOLLER', 'menu.locked': 'VERROUILLÉ', 'menu.pickHopper': 'CHOISIR UN HOPPER',
+  'menu.needs': 'nécessite', 'hangar.buy': 'ACHETER', 'hangar.max': 'max',
+  'pause.title': 'PAUSE', 'pause.resume': 'REPRENDRE', 'pause.quit': 'ABANDONNER',
+  'debrief.fail': 'MISSION ÉCHOUÉE', 'debrief.win': 'ATTERRISSAGE', 'debrief.tut': 'ÉCOLE DE PILOTAGE TERMINÉE',
+  'debrief.again': 'REJOUER', 'debrief.menu': 'MENU', 'debrief.credits': 'crédits', 'debrief.balance': 'solde',
+  'up.tank': 'Réservoir', 'up.engine': 'Moteur', 'up.gyros': 'Gyroscopes', 'up.legs': 'Train d’atterrissage',
+  'set.audio': 'AUDIO', 'set.display': 'AFFICHAGE', 'set.access': 'ACCESSIBILITÉ ET JEU', 'set.keys': 'COMMANDES', 'set.data': 'SAUVEGARDE',
+  'set.master': 'Volume général', 'set.music': 'Volume musique', 'set.fov': 'Champ de vision', 'set.hud': 'Opacité du HUD',
+  'set.quality': 'Qualité graphique', 'set.high': 'Haute', 'set.low': 'Basse', 'set.fps': 'Afficher les FPS',
+  'set.motion': 'Mouvement réduit (sans secousses ni flashs)', 'set.cb': 'HUD adapté au daltonisme', 'set.unlock': 'Débloquer toutes les missions', 'set.lang': 'Langue',
+  'set.press': 'appuyez sur une touche...', 'set.resetKeys': 'RÉINITIALISER LES TOUCHES', 'set.export': 'EXPORTER', 'set.import': 'IMPORTER', 'set.reset': 'EFFACER LA PROGRESSION',
+  'set.confirm': 'Effacer toute la progression, les crédits et les améliorations ?', 'set.badfile': 'Ce fichier n’est pas une sauvegarde Hopper valide.',
+  'act.pitchDown': 'Piquer', 'act.pitchUp': 'Cabrer', 'act.rollRight': 'Rouler à droite', 'act.rollLeft': 'Rouler à gauche',
+  'act.yawLeft': 'Lacet gauche', 'act.yawRight': 'Lacet droit', 'act.throttleUp': 'Plus de gaz', 'act.throttleDown': 'Moins de gaz',
+  'act.full': 'Pleins gaz', 'act.cut': 'Couper les gaz', 'act.assist': 'Assistance', 'act.restart': 'Recommencer', 'act.pause': 'Pause', 'act.mute': 'Muet',
+  'keys.help': '<b>Espace</b>/<b>Maj</b> gaz +/− · <b>Z</b> pleins gaz · <b>X</b> couper<br><b>W S</b> tangage · <b>A D</b> roulis · <b>Q E</b> lacet · <b>F</b> assistance · <b>R</b> recommencer · <b>M</b> muet · <b>Échap</b> pause<br>Manette : stick gauche inclinaison · stick droit lacet · gâchettes gaz · A pleins gaz · B couper · Y assistance',
+});

@@ -26,5 +26,11 @@
   "unlock": {
     "mission": "moon-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Tas de gravats",
+      "briefing": "La gravité ici est d’un cinquième de m/s² : rien ne s’arrête tout seul. Vos gaz sont plafonnés à 12 % (mode propulseurs d’amarrage). Franchissez 480 m jusqu’au pad vert : freinez tôt et surveillez votre dérive."
+    }
   }
 }

@@ -29,5 +29,11 @@
   "unlock": {
     "mission": "moon-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Atterrissage poussiéreux",
+      "briefing": "Franchissez 700 m de désert rouge et posez le Scout dans le petit anneau vert. L’air est mince mais il résiste, et le vent souffle en rafales. Plus vous êtes près du centre, plus vous marquez."
+    }
   }
 }

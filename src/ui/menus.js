@@ -1,4 +1,5 @@
 import * as P from '../game/progression.js';
+import { loc } from '../core/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const MEDAL = { none: '', bronze: ' · bronze', silver: ' · silver', gold: ' · GOLD' };
@@ -46,7 +47,7 @@ export function createMenus(app) {
       for (const m of ms) {
         const r = app.save.missions[m.id], open = P.isUnlocked(m, app.save);
         const b = el('button', 'ghost mcard' + (m === def ? ' sel' : '') + (open ? '' : ' locked'),
-          `${open ? '' : '🔒 '}${m.title.toUpperCase()}<small>${open ? (r ? `best ${r.best}${MEDAL[r.medal]}` : m.type.replace('_', ' ')) : `needs ${app.missionById[m.unlock.mission].title} (${m.unlock.medal})`}</small>`);
+          `${open ? '' : '🔒 '}${loc(m, 'title').toUpperCase()}<small>${open ? (r ? `best ${r.best}${MEDAL[r.medal]}` : m.type.replace('_', ' ')) : `${app.t('menu.needs')} ${loc(app.missionById[m.unlock.mission], 'title')} (${m.unlock.medal})`}</small>`);
         b.onclick = () => { selected = m; hopperPick = null; app.sound()?.click(); renderMissions(); };
         row.append(b);
       }
@@ -58,8 +59,8 @@ export function createMenus(app) {
     const c = await app.load(def);
     if (me !== seq) return; // selection changed while loading
     const open = P.isUnlocked(def, app.save);
-    $('m-title').textContent = def.title.toUpperCase();
-    $('m-brief').textContent = def.briefing;
+    $('m-title').textContent = loc(def, 'title').toUpperCase();
+    $('m-brief').textContent = loc(def, 'briefing');
     const rec = app.save.missions[def.id];
     $('m-meta').textContent = `${c.world.name} · g ${c.world.gravity} m/s²` + (c.world.atmosphere.surfaceDensity ? ' · atmosphere' : ' · vacuum') + (rec ? ` · best ${rec.best}${MEDAL[rec.medal]}` : '');
 
@@ -106,7 +107,7 @@ export function createMenus(app) {
         const row = el('div', 'choices wrap');
         for (const [k, u] of Object.entries(P.UPGRADES)) {
           const lvl = app.save.upgrades[h.id]?.[k] || 0, max = lvl >= P.MAX_LEVEL, cost = P.upgradeCost(lvl);
-          const b = el('button', 'ghost up' + (!max && app.save.credits < cost ? ' locked' : ''), `${u.name.toUpperCase()} ${'■'.repeat(lvl)}${'□'.repeat(P.MAX_LEVEL - lvl)}<small>${max ? 'max' : `${cost} cr`} · ${u.blurb}</small>`);
+          const b = el('button', 'ghost up' + (!max && app.save.credits < cost ? ' locked' : ''), `${app.t('up.' + k).toUpperCase()} ${'■'.repeat(lvl)}${'□'.repeat(P.MAX_LEVEL - lvl)}<small>${max ? app.t('hangar.max') : `${cost} cr`} · ${u.blurb}</small>`);
           b.onclick = () => { const r = P.buyUpgrade(app.save, h.id, k); if (r.ok) { app.persist(); app.sound()?.click(); render(); } };
           row.append(b);
         }

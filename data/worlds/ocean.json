@@ -58,5 +58,9 @@
     "type": "rain",
     "density": 0.6,
     "lightning": 40
+  },
+  "music": {
+    "root": 73.4,
+    "scale": "lydian"
   }
 }

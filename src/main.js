@@ -13,7 +13,10 @@ import { createGeysers } from './game/geysers.js';
 import { Events, buildEvents, hashSeed } from './game/events.js';
 import * as P from './game/progression.js';
 import * as store from './core/storage.js';
-import { t } from './core/i18n.js';
+import { t, setLang, loc } from './core/i18n.js';
+import './core/lang-fr.js';
+import { Music } from './audio/music.js';
+import { settingsPanel } from './ui/settings.js';
 
 const $ = (id) => document.getElementById(id);
 $('ver').textContent = document.querySelector('meta[name=version]')?.content || 'dev';
@@ -63,6 +66,7 @@ async function loadMission(def) {
     ? createGeysers({ terrain, seed: world.terrain.seed, count: def.hazards.geysers, start: def.start, target: def.target, pads })
     : null;
   const wx = world.weather;
+  music?.setWorld(world.music);
   ctx = {
     def, world, terrain, scene, sky: built.sky, spin: built.spin, water: built.water, hemi: built.hemi, baseAmbient: built.baseAmbient,
     dust: new Dust(scene, world.dust.color), fx: new SkyFx(scene),
@@ -74,10 +78,11 @@ async function loadMission(def) {
 }
 
 // ---- state ----
-const controls = new Controls();
 const save = store.load();
+const S = save.settings;
+const controls = new Controls(S.keys);
 const persist = () => store.save(save);
-let sound = null;
+let sound = null, music = null;
 let flight, mission, events, hopperUsed, diffKey, runCount = 0;
 let screen = 'menu'; // menu | flying | paused | debrief
 let lastStep = 0, prevGeyser = null, last = performance.now(), acc = 0;
@@ -90,7 +95,42 @@ function showScreen(name) {
   hud.show(name === 'flying' || name === 'paused');
   $('cockpit').hidden = name === 'menu';
 }
-function gesture() { if (!sound) sound = new Sound(); sound.resume(); }
+function gesture() {
+  if (!sound) { sound = new Sound(); music = new Music(sound); applyAll(); music.setWorld(ctx?.world.music); }
+  sound.resume();
+}
+
+// ---- settings -> live state ----
+function applyAll() {
+  setLang(S.lang);
+  camera.fov = S.fov; camera.updateProjectionMatrix();
+  $('hud').style.opacity = S.hudOpacity;
+  document.body.toggleAttribute('data-cb', !!S.colorblind);
+  document.body.toggleAttribute('data-rm', !!S.reducedMotion);
+  $('fps').hidden = !S.showFps;
+  controls.setBindings(S.keys);
+  sound?.setVolume(S.master); music?.setVolume(S.music);
+  setQualityMode();
+  $('p-title').textContent = t('pause.title'); $('resume').textContent = t('pause.resume'); $('quit').textContent = t('pause.quit');
+  $('retry').textContent = t('debrief.again'); $('tomenu').textContent = t('debrief.menu');
+  $('keys-help').innerHTML = t('keys.help');
+}
+
+// ---- adaptive render quality ----
+const BASE_PR = Math.min(devicePixelRatio, 2);
+const LEVELS = [BASE_PR, BASE_PR * 0.8, BASE_PR * 0.65, BASE_PR * 0.5];
+let qLevel = 0, qCool = 0, ema = 1 / 60, fpsTimer = 0;
+function setQualityMode() {
+  if (S.quality === 'high') qLevel = 0; else if (S.quality === 'low') qLevel = 2;
+  renderer.setPixelRatio(LEVELS[qLevel]); resize();
+}
+function adaptQuality(dt) {
+  ema = ema * 0.95 + dt * 0.05;
+  qCool -= dt;
+  if (S.quality !== 'auto' || screen !== 'flying' || qCool > 0) return;
+  if (ema > 1 / 38 && qLevel < LEVELS.length - 1) { qLevel++; qCool = 3; renderer.setPixelRatio(LEVELS[qLevel]); resize(); }
+  else if (ema < 1 / 57 && qLevel > 0) { qLevel--; qCool = 10; renderer.setPixelRatio(LEVELS[qLevel]); resize(); }
+}
 
 function startMission(def, hopperId, key, seedOverride) {
   diffKey = key;
@@ -112,13 +152,15 @@ function startMission(def, hopperId, key, seedOverride) {
 const relaunch = () => { gesture(); startMission(ctx.def, hopperUsed.id, diffKey); };
 
 // ---- menus ----
-const menus = createMenus({
+const menuApp = {
   save, persist, missions, missionById, hopperList, difficulties, t, sound: () => sound,
   initial: save.missions['tut-01'] ? missions.find((m) => m.id !== 'tut-01') : missions[0],
   load: loadMission,
   launch: ({ def, hopperId, diffKey: key }) => { gesture(); sound.click(); startMission(def, hopperId, key); },
-});
-$('keys-help').innerHTML = t('keys.help');
+};
+const menus = createMenus(menuApp);
+menus.addPanel('settings', () => t('menu.settings'), settingsPanel({ app: menuApp, controls, apply: applyAll, rerender: () => menus.render() }));
+applyAll();
 $('resume').onclick = () => togglePause();
 $('quit').onclick = () => { menus.render(); showScreen('menu'); };
 $('retry').onclick = relaunch;
@@ -127,17 +169,16 @@ $('tomenu').onclick = () => { menus.render(); showScreen('menu'); };
 function togglePause() {
   if (screen === 'flying') showScreen('paused'); else if (screen === 'paused') showScreen('flying');
 }
-controls.on('Escape', togglePause);
-controls.on('KeyP', togglePause);
-controls.on('KeyF', () => { if (screen === 'flying') flight.assist = (flight.assist + 1) % 3; });
-controls.on('KeyR', () => { if (screen === 'flying' || screen === 'debrief') relaunch(); });
-controls.on('KeyM', () => { if (sound) sound.setVolume(sound.master.gain.value > 0 ? 0 : save.settings.master); });
-controls.on('Enter', () => { if (screen === 'menu' && !$('launch').disabled) $('launch').click(); });
+controls.on('pause', togglePause);
+controls.on('assist', () => { if (screen === 'flying') flight.assist = (flight.assist + 1) % 3; });
+controls.on('restart', () => { if (screen === 'flying' || screen === 'debrief') relaunch(); });
+controls.on('mute', () => { if (sound) sound.setVolume(sound.master.gain.value > 0 ? 0 : S.master); });
+controls.on('enter', () => { if (screen === 'menu' && !$('launch').disabled) $('launch').click(); });
 
 // ---- debrief ----
 function debrief() {
   const def = ctx.def, ok = mission.state === 'success', tut = def.type === 'tutorial';
-  $('d-title').textContent = ok ? (tut ? 'FLIGHT SCHOOL COMPLETE' : 'TOUCHDOWN') : 'MISSION FAILED';
+  $('d-title').textContent = ok ? (tut ? t('debrief.tut') : t('debrief.win')) : t('debrief.fail');
   $('d-title').className = ok ? 'win' : 'lose';
   $('d-reason').textContent = ok ? (tut ? 'You can fly. Try the real missions next.' : 'Smooth landing. Mission control is delighted.') : mission.failReason;
   const rows = [];
@@ -153,7 +194,7 @@ function debrief() {
     const credits = P.creditsFor(r.score, r.medal, previousMedal);
     save.credits += credits; persist();
     $('d-medal').textContent = `Medal: ${r.medal.toUpperCase()}  ·  Best: ${rec.best}`;
-    $('d-credits').textContent = `+${credits} credits  (balance ${save.credits})`;
+    $('d-credits').textContent = `+${credits} ${t('debrief.credits')}  (${t('debrief.balance')} ${save.credits})`;
   } else {
     rows.push(['Time', `${mission.time.toFixed(0)} s`]);
     $('d-medal').textContent = '';
@@ -172,6 +213,10 @@ const up = new THREE.Vector3(), ZERO = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
+  controls.poll();
+  adaptQuality(dt);
+  fpsTimer += dt;
+  if (fpsTimer > 0.5) { fpsTimer = 0; if (S.showFps) $('fps').textContent = `${Math.round(1 / ema)} fps \u00b7 q${qLevel}`; }
   if (screen === 'flying') {
     acc += dt;
     const input = controls.state;
@@ -194,7 +239,7 @@ function frame(now) {
     sound?.update(flight.throttle, Math.abs(input.pitch) + Math.abs(input.roll) + Math.abs(input.yaw), flight.density(), dt, air);
   }
   if (flight && screen !== 'menu') {
-    const shake = flight.throttle * (flight.grounded ? 0.004 : 0.008);
+    const shake = S.reducedMotion ? 0 : flight.throttle * (flight.grounded ? 0.004 : 0.008);
     up.set(0, 1, 0).applyQuaternion(flight.q);
     camera.position.copy(flight.pos).addScaledVector(up, 0.9);
     camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
@@ -209,6 +254,7 @@ function frame(now) {
       prevGeyser = al?.state ?? null;
     }
     if (!extra) extra = events.alert;
+    music?.setDuck(!!extra);
     $('radio').textContent = events.radio?.text ?? '';
     hud.update(flight, mission, camera, THREE.Vector3, screen === 'flying' ? sound : null, extra);
   } else if (ctx) {
@@ -225,8 +271,9 @@ function frame(now) {
     if (ctx.rain) ctx.rain.update(dt, camera.position, live ? flight.vel : ZERO, live ? flight.windX : 4, live ? flight.windZ : 4);
     if (ctx.lightning && screen !== 'paused') {
       const l = ctx.lightning.update(dt);
-      $('flash').style.opacity = (l.flash * 0.35).toFixed(2);
-      ctx.hemi.intensity = ctx.baseAmbient * (1 + l.flash * 4);
+      const fl = S.reducedMotion ? 0 : l.flash;
+      $('flash').style.opacity = (fl * 0.35).toFixed(2);
+      ctx.hemi.intensity = ctx.baseAmbient * (1 + fl * 4);
       if (l.thunder && live) sound?.thunder();
     }
     renderer.render(ctx.scene, camera);

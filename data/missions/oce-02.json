@@ -41,5 +41,11 @@
   "unlock": {
     "mission": "oce-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Livraison en mer",
+      "briefing": "Chargez 400 kg de provisions sur le pad bleu de l’île et livrez-les à la plateforme au large : un pad sur pilier au milieu de l’océan. Attention au vent à l’approche."
+    }
   }
 }

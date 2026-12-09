@@ -37,5 +37,11 @@
   "unlock": {
     "mission": "ven-01",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Livraison sous l’orage",
+      "briefing": "Récupérez 1200 kg d’équipement scellé sur le pad bleu et transportez-le sur 750 m à travers un orage. Les éclairs sont inoffensifs, mais le tonnerre vous fera sursauter."
+    }
   }
 }

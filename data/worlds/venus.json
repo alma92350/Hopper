@@ -50,5 +50,9 @@
     "type": "none",
     "density": 0,
     "lightning": 25
+  },
+  "music": {
+    "root": 41.2,
+    "scale": "phrygian"
   }
 }

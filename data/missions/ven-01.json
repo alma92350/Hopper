@@ -26,5 +26,11 @@
   "unlock": {
     "mission": "oce-02",
     "medal": "bronze"
+  },
+  "i18n": {
+    "fr": {
+      "title": "Brume acide",
+      "briefing": "L’air est épais comme de la soupe : il vous ralentit, vous bouscule et cache tout au-delà de quelques centaines de mètres. Conduisez le Heavy Lifter sur 500 m jusqu’au pad. Inclinez fort pour avancer et faites confiance au repère."
+    }
   }
 }

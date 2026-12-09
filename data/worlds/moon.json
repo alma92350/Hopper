@@ -50,5 +50,9 @@
   },
   "dust": {
     "color": "#c9c2b4"
+  },
+  "music": {
+    "root": 55,
+    "scale": "minor"
   }
 }
